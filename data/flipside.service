@@ -1,0 +1,13 @@
+[Unit]
+Description=flipside: audio follows the KVM, dim the monitor when idle
+Documentation=file:///usr/share/doc/flipside/README.md
+After=pipewire-pulse.service wireplumber.service
+Wants=pipewire-pulse.service
+
+[Service]
+ExecStart=/usr/bin/flipside daemon
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=default.target

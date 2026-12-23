@@ -1,0 +1,7 @@
+post_install() {
+  systemctl --global enable flipside.service >/dev/null 2>&1 || true
+  echo ">>> Log out and back in (or run: systemctl --user start flipside) to start audio-follows-KVM."
+}
+pre_remove() {
+  systemctl --global disable flipside.service >/dev/null 2>&1 || true
+}

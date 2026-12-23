@@ -1,0 +1,15 @@
+[Desktop Entry]
+Name=Flipside
+Comment=Monitor input, KVM, brightness and volume
+Type=Application
+Exec=cosmic-applet-flipside
+Terminal=false
+Categories=COSMIC;
+Keywords=COSMIC;Applet;Dell;KVM;Monitor;Input;DDC;
+Icon=io.github.flipside
+StartupNotify=true
+NoDisplay=true
+X-CosmicApplet=true
+X-CosmicHoverPopup=Auto
+X-HostWaylandDisplay=true
+X-OverflowPriority=10

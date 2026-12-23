@@ -1,0 +1,588 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flipside: switch your monitor between computers from Linux</title>
+<meta name="description" content="Flipside switches a Dell monitor's input from Linux. With a built-in KVM, your keyboard, mouse and webcam move too. Also brightness, speaker volume, picture-by-picture, audio that follows the KVM, and idle dimming. MIT licensed.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f9fbfa">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1c211f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='5' width='26' height='17' rx='2.5' fill='none' stroke='%23343a37' stroke-width='2.5'/%3E%3Ccircle cx='24' cy='18' r='2' fill='%23248a55'/%3E%3Cpath d='M12 27h8' stroke='%23343a37' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+:root {
+  /* Neutrals lean slightly toward the accent's hue; never toward blue. */
+  --bg: oklch(0.985 0.004 160);
+  --surface: oklch(0.962 0.006 160);
+  --ink: oklch(0.25 0.012 160);
+  --ink-2: oklch(0.43 0.012 160);       /* secondary text: 7:1 on --bg */
+  --line: oklch(0.885 0.008 160);
+  --line-strong: oklch(0.78 0.01 160);
+  --live: oklch(0.58 0.12 152);         /* status LED: lines, dots, large marks */
+  --live-ink: oklch(0.45 0.1 152);      /* green as text: 5.9:1 on --bg */
+  --live-wash: oklch(0.58 0.12 152 / 0.1);
+  --code-bg: oklch(0.235 0.012 160);
+  --code-ink: oklch(0.93 0.008 160);
+  --code-dim: oklch(0.74 0.01 160);
+  --screen-a: oklch(0.9 0.012 160);
+  --screen-b: oklch(0.86 0.02 60);
+
+  --sans: system-ui, -apple-system, "Segoe UI", "Fira Sans", Ubuntu, Cantarell, "Noto Sans", Roboto, sans-serif;
+  --mono: ui-monospace, "Fira Mono", "JetBrains Mono", "DejaVu Sans Mono", Menlo, Consolas, monospace;
+
+  --step--2: 0.8125rem;              /* tiny labels: popup, chart, copy button */
+  --step--1: 0.875rem;
+  --mono-size: 0.875rem;
+  --step-0: 1.0625rem;
+  --step-1: 1.25rem;
+  --step-2: clamp(1.5rem, 1.25rem + 1vw, 2rem);
+  --step-3: clamp(2rem, 1.45rem + 2.4vw, 3.25rem);
+
+  --gutter: clamp(1.25rem, 0.6rem + 3vw, 3rem);
+  --section: clamp(4rem, 2.8rem + 5vw, 7rem);
+  --ease: cubic-bezier(0.25, 1, 0.5, 1);
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: oklch(0.205 0.008 160);
+    --surface: oklch(0.24 0.009 160);
+    --ink: oklch(0.94 0.006 160);
+    --ink-2: oklch(0.78 0.01 160);
+    --line: oklch(0.33 0.01 160);
+    --line-strong: oklch(0.45 0.012 160);
+    --live: oklch(0.74 0.13 152);
+    --live-ink: oklch(0.8 0.12 152);
+    --live-wash: oklch(0.74 0.13 152 / 0.12);
+    --code-bg: oklch(0.155 0.008 160);
+    --screen-a: oklch(0.36 0.012 160);
+    --screen-b: oklch(0.42 0.03 60);
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font-family: var(--sans); font-size: var(--step-0); line-height: 1.6; font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+}
+svg { display: block; max-width: 100%; }
+a { color: inherit; text-decoration-color: var(--line-strong); text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+a:hover { text-decoration-color: currentColor; }
+:focus-visible { outline: 2px solid var(--live); outline-offset: 3px; border-radius: 3px; }
+h1, h2, h3 { margin: 0; font-weight: 600; text-wrap: balance; }
+h1 { font-size: var(--step-3); line-height: 1.08; letter-spacing: -0.022em; }
+h2 { font-size: var(--step-2); line-height: 1.15; letter-spacing: -0.015em; }
+h3 { font-size: var(--step-0); line-height: 1.35; }
+p { margin: 0; text-wrap: pretty; }
+code, pre, kbd { font-family: var(--mono); font-size: var(--mono-size); }
+:not(pre) > code { background: var(--surface); border: 1px solid var(--line); border-radius: 4px; padding: 0.05em 0.35em; }
+.wrap { width: min(100% - 2 * var(--gutter), 70rem); margin-inline: auto; }
+.measure { max-width: 62ch; }
+.secondary { color: var(--ink-2); }
+.skip { position: absolute; left: 1rem; top: -3rem; background: var(--ink); color: var(--bg); padding: 0.5rem 0.9rem; border-radius: 6px; }
+.skip:focus { top: 1rem; }
+
+/* header */
+.top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 1.1rem; border-bottom: 1px solid var(--line); }
+.mark { display: inline-flex; align-items: center; gap: 0.55rem; font-weight: 650; font-size: 1.1rem; text-decoration: none; }
+.mark svg { width: 1.6rem; height: auto; }
+.top nav { display: flex; gap: clamp(0.9rem, 2.5vw, 1.75rem); font-size: var(--step--1); }
+.top nav a { text-decoration: none; color: var(--ink-2); }
+.top nav a:hover { color: var(--ink); }
+
+/* hero */
+.hero { padding-block: clamp(3rem, 2rem + 5vw, 5.5rem) clamp(2rem, 4vw, 3rem); display: grid; gap: 1.4rem; }
+.hero h1 { max-width: 19ch; }
+.hero .lead { font-size: var(--step-1); line-height: 1.5; color: var(--ink-2); max-width: 54ch; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; margin-top: 0.4rem; }
+.button {
+  display: inline-block; padding: 0.68rem 1.15rem; border-radius: 8px;
+  background: var(--ink); color: var(--bg); font-weight: 600; text-decoration: none;
+  transition: opacity 0.15s;
+}
+.button:hover { opacity: 0.86; }
+
+/* figure: one monitor, two computers */
+.figure { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); padding: clamp(1rem, 3vw, 2rem); }
+.figure-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1.5rem; margin-bottom: clamp(1rem, 2.5vw, 1.5rem); }
+.figure-head p { font-size: var(--step--1); color: var(--ink-2); }
+.switch { border: 0; margin: 0; padding: 0; display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+.switch legend { float: left; font-size: var(--step--1); color: var(--ink-2); margin-right: 0.25rem; padding: 0; }
+.seg { display: inline-flex; padding: 3px; border-radius: 9px; border: 1px solid var(--line-strong); background: var(--bg); }
+.seg input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.seg label { padding: 0.42rem 0.85rem; border-radius: 6px; font-size: var(--step--1); font-weight: 550; color: var(--ink-2); cursor: pointer; transition: background-color 0.18s var(--ease), color 0.18s; }
+.seg input:checked + label { background: var(--ink); color: var(--bg); }
+.seg input:focus-visible + label { outline: 2px solid var(--live); outline-offset: 2px; }
+
+.desk { width: 100%; height: auto; color: var(--ink); }
+.desk .line { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+.desk .fill { fill: var(--bg); }
+.desk .cable { fill: none; stroke: var(--line-strong); stroke-width: 2; stroke-dasharray: 5 6; stroke-linecap: round; transition: stroke 0.2s, stroke-dasharray 0.2s; }
+.desk .usb { fill: none; stroke: var(--line-strong); stroke-width: 1.4; stroke-dasharray: 2 5; stroke-linecap: round; transition: stroke 0.2s; }
+.desk .shot { transition: opacity 0.2s var(--ease); }
+.desk .led { fill: var(--live); }
+.desk .num circle { fill: var(--bg); stroke: currentColor; stroke-width: 1.4; }
+.desk .num text { font-family: var(--sans); font-size: 13px; font-weight: 600; fill: currentColor; text-anchor: middle; dominant-baseline: central; }
+.desk[data-active="a"] .shot-b, .desk[data-active="b"] .shot-a { opacity: 0; }
+.desk[data-active="a"] .cable-a, .desk[data-active="b"] .cable-b { stroke: var(--live); stroke-dasharray: none; stroke-width: 2.4; }
+.desk[data-active="a"] .usb-a, .desk[data-active="b"] .usb-b { stroke: var(--live); }
+
+.key { list-style: none; margin: clamp(1rem, 2.5vw, 1.5rem) 0 0; padding: 1rem 0 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 0.6rem 2rem; font-size: var(--step--1); }
+.key li { display: grid; grid-template-columns: 1.6rem 1fr; gap: 0.4rem; align-items: baseline; color: var(--ink-2); }
+.key b { display: inline-grid; place-items: center; width: 1.3rem; height: 1.3rem; border: 1.4px solid currentColor; border-radius: 50%; font-size: var(--step--2); font-weight: 600; color: var(--ink); }
+.key strong { color: var(--ink); font-weight: 600; }
+.onscreen { display: none; margin-left: 0.4rem; color: var(--live-ink); font-weight: 600; white-space: nowrap; }
+.onscreen::before { content: ""; display: inline-block; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--live); margin-right: 0.3rem; vertical-align: 0.05em; }
+.figure[data-active="a"] .onscreen-a, .figure[data-active="b"] .onscreen-b { display: inline; }
+
+/* sections */
+section { padding-block: var(--section) 0; }
+section > .wrap > h2 { margin-bottom: 0.9rem; }
+.intro { margin-bottom: clamp(1.75rem, 4vw, 2.75rem); }
+.intro p { color: var(--ink-2); max-width: 62ch; }
+
+/* what moves */
+.spec { width: 100%; border-collapse: collapse; font-size: var(--step-0); }
+.spec th, .spec td { text-align: left; vertical-align: top; padding: 1.05rem 1.5rem 1.05rem 0; border-top: 1px solid var(--line); }
+.spec tr:last-child th, .spec tr:last-child td { border-bottom: 1px solid var(--line); }
+.spec thead th { font-size: var(--step--1); font-weight: 500; color: var(--ink-2); padding-block: 0.6rem; border-top: 0; }
+.spec tbody th { font-weight: 600; width: 24%; }
+.spec td:nth-child(2) { width: 24%; }
+.spec td:last-child { color: var(--ink-2); padding-right: 0; }
+
+/* two ways */
+.ways { display: grid; grid-template-columns: minmax(0, 21rem) minmax(0, 1fr); gap: clamp(2rem, 5vw, 4.5rem); align-items: start; }
+.ways figure { margin: 0; }
+.ways figcaption { margin-top: 0.75rem; font-size: var(--step--1); color: var(--ink-2); }
+.popup {
+  background: oklch(0.235 0.008 260 / 1); color: oklch(0.93 0.005 260);
+  border-radius: 14px; padding: 0.55rem 0 0.7rem; font-size: var(--step--1); line-height: 1.35;
+  border: 1px solid oklch(0.4 0.01 260);
+}
+.popup .row { display: flex; align-items: center; gap: 0.65rem; padding: 0.46rem 1rem; }
+.popup .row.on { background: oklch(1 0 0 / 0.06); }
+.popup .t { font-weight: 650; }
+.popup .c { font-size: var(--step--2); color: oklch(0.78 0.008 260); }
+.popup hr { border: 0; border-top: 1px solid oklch(1 0 0 / 0.1); margin: 0.4rem 1rem; }
+.popup .grow { flex: 1; min-width: 0; }
+.popup .tick { color: oklch(0.78 0.13 152); font-weight: 700; }
+.popup svg { width: 0.95rem; height: 0.95rem; flex: none; color: oklch(0.8 0.008 260); }
+.bar { flex: 1; height: 4px; border-radius: 2px; background: oklch(1 0 0 / 0.16); position: relative; }
+.bar i { position: absolute; inset: 0 auto 0 0; border-radius: 2px; background: oklch(0.86 0.01 260); }
+.bar i::after { content: ""; position: absolute; right: -6px; top: 50%; width: 12px; height: 12px; translate: 0 -50%; border-radius: 50%; background: oklch(0.97 0 0); }
+.popup .n { width: 1.7rem; text-align: right; font-variant-numeric: tabular-nums; color: oklch(0.8 0.008 260); }
+.pills { display: flex; gap: 0.3rem; padding: 0.3rem 1rem 0.45rem; }
+.pills span { padding: 0.26rem 0.62rem; border-radius: 999px; background: oklch(1 0 0 / 0.08); font-size: var(--step--2); }
+.pills span.on { background: oklch(0.93 0.005 260); color: oklch(0.235 0.008 260); font-weight: 650; }
+.sel { padding: 0.2rem 0.55rem; border-radius: 6px; background: oklch(1 0 0 / 0.08); font-size: var(--step--2); }
+.popup .item { padding: 0.45rem 1rem; }
+
+.term { border-radius: 12px; overflow: hidden; background: var(--code-bg); color: var(--code-ink); }
+.term pre { margin: 0; padding: 1.1rem 1.25rem 1.3rem; overflow-x: auto; line-height: 1.65; color: var(--code-dim); }
+.term .cmd { color: var(--code-ink); }
+.term .ps { color: var(--code-dim); user-select: none; }
+.cmds { margin: 1.5rem 0 0; display: grid; grid-template-columns: max-content 1fr; gap: 0.55rem 1.4rem; font-size: var(--step--1); }
+.cmds dt { font-family: var(--mono); font-size: var(--mono-size); }
+.cmds dd { margin: 0; color: var(--ink-2); }
+
+/* idle chart */
+.idle { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: clamp(2rem, 5vw, 4.5rem); align-items: start; }
+.chart { width: 100%; height: auto; color: var(--ink); overflow: visible; }
+.chart .axis { stroke: var(--line-strong); stroke-width: 1; }
+.chart .grid { stroke: var(--line); stroke-width: 1; }
+.chart .trace { fill: none; stroke: var(--live); stroke-width: 2.5; stroke-linejoin: round; }
+.chart .area { fill: var(--live-wash); }
+.chart .back { fill: none; stroke: var(--live); stroke-width: 2; stroke-dasharray: 4 4; }
+.chart text { font-family: var(--sans); font-size: 13px; font-weight: 500; fill: var(--ink-2); }
+.chart .note { fill: var(--ink); font-weight: 600; }
+.notes { display: grid; gap: 1.4rem; }
+.notes h3 { margin-bottom: 0.3rem; }
+.notes p { color: var(--ink-2); }
+
+/* install */
+.steps { list-style: none; counter-reset: s; margin: 0; padding: 0; display: grid; gap: clamp(1.6rem, 3vw, 2.2rem); max-width: 50rem; }
+.steps > li { counter-increment: s; display: grid; grid-template-columns: 2.4rem 1fr; gap: 0 0.9rem; }
+.steps > li::before { content: counter(s); grid-row: span 3; width: 1.9rem; height: 1.9rem; border-radius: 50%; border: 1.4px solid var(--ink); display: grid; place-items: center; font-size: var(--step--1); font-weight: 600; }
+.steps h3 { margin-bottom: 0.35rem; padding-top: 0.15rem; }
+.steps p { color: var(--ink-2); }
+.code { position: relative; margin-top: 0.75rem; background: var(--code-bg); border-radius: 10px; }
+.code pre { margin: 0; padding: 0.95rem 4.75rem 0.95rem 1.1rem; overflow-x: auto; color: var(--code-ink); line-height: 1.65; }
+.code .cm { color: var(--code-dim); }
+.copy {
+  position: absolute; top: 0.55rem; right: 0.55rem; font-family: var(--sans); font-size: var(--step--2); font-weight: 500;
+  color: var(--code-ink); background: oklch(1 0 0 / 0.08); border: 1px solid oklch(1 0 0 / 0.16);
+  border-radius: 6px; padding: 0.3rem 0.6rem; cursor: pointer;
+}
+.copy:hover { background: oklch(1 0 0 / 0.14); }
+.small { font-size: var(--step--1); }
+
+/* compatibility */
+.compat td:first-child { font-weight: 600; }
+.status { white-space: nowrap; font-weight: 550; }
+.status::before { content: ""; display: inline-block; width: 0.55rem; height: 0.55rem; border-radius: 50%; margin-right: 0.45rem; vertical-align: 0.05em; border: 1.5px solid var(--ink-2); }
+.status.tested { color: var(--live-ink); }
+.status.tested::before { background: var(--live); border-color: var(--live); }
+.status.expected::before { background: linear-gradient(90deg, var(--ink-2) 50%, transparent 50%); }
+.limits { margin: 2rem 0 0; padding-left: 1.1rem; color: var(--ink-2); display: grid; gap: 0.45rem; max-width: 62ch; }
+.limits strong { color: var(--ink); font-weight: 600; }
+
+/* footer */
+footer { margin-top: var(--section); border-top: 1px solid var(--line); padding-block: 2.25rem 3rem; font-size: var(--step--1); color: var(--ink-2); }
+.foot { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 1.5rem 3rem; }
+.foot nav { display: flex; flex-wrap: wrap; gap: 0.4rem 1.2rem; margin-top: 0.5rem; }
+
+@media (max-width: 52rem) {
+  .ways, .idle, .foot { grid-template-columns: minmax(0, 1fr); }
+  .ways figure:first-child { max-width: 21rem; }
+}
+@media (max-width: 40rem) {
+  .top nav a.opt { display: none; }
+  .spec thead { display: none; }
+  .spec, .spec tbody, .spec tr, .spec th, .spec td { display: block; width: auto !important; }
+  .spec tr { border-top: 1px solid var(--line); padding-block: 0.9rem; }
+  .spec tr:last-child { border-bottom: 1px solid var(--line); }
+  .spec th, .spec td, .spec tr:last-child th, .spec tr:last-child td { border: 0; padding: 0.1rem 0; }
+  .spec td:nth-child(2) { color: var(--ink); }
+  .cmds { grid-template-columns: minmax(0, 1fr); gap: 0.15rem; }
+  .cmds dd { margin-bottom: 0.6rem; }
+  .figure-head { flex-direction: column; align-items: flex-start; }
+  /* SVGs scale down with the viewport; keep their labels readable. */
+  .chart text { font-size: 1.3125rem; }   /* SVG units: renders ~13px on a phone */
+  /* Callout numbers would render ~7px here; the key names each part instead. */
+  .desk .num, .key b { display: none; }
+  .key li { grid-template-columns: 1fr; }
+  .term pre { font-size: 0.8125rem; padding-inline: 1rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="wrap top">
+  <a class="mark" href="#main">
+    <svg viewBox="0 0 30 24" aria-hidden="true"><rect x="1.5" y="1.5" width="27" height="16" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="23.5" cy="13.5" r="1.8" fill="oklch(0.58 0.12 152)"/><path d="M11 22h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    Flipside
+  </a>
+  <nav aria-label="Site">
+    <a class="opt" href="#how">How it works</a>
+    <a href="#install">Install</a>
+    <a class="opt" href="#compatibility">Compatibility</a>
+    <a href="../README.md" data-repo="">GitHub</a>
+  </nav>
+</header>
+
+<main id="main">
+  <div class="wrap hero">
+    <h1>Switch your monitor between computers from Linux.</h1>
+    <p class="lead">Flipside changes your Dell monitor’s input the way Dell’s own app does on Windows and macOS. If the monitor has a built-in KVM, your keyboard, mouse and webcam move with the picture.</p>
+    <div class="actions">
+      <a class="button" href="#install">Install</a>
+      <a href="../README.md" data-repo="#readme">Read the documentation</a>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="figure" id="figure" data-active="a">
+      <div class="figure-head">
+        <fieldset class="switch">
+          <legend>On screen:</legend>
+          <div class="seg">
+            <input type="radio" name="active" id="side-a" value="a" checked><label for="side-a">This Linux machine</label>
+            <input type="radio" name="active" id="side-b" value="b"><label for="side-b">Other computer</label>
+          </div>
+        </fieldset>
+        <p>One monitor, two computers. The green path is live.</p>
+      </div>
+
+      <svg class="desk" id="desk" data-active="a" viewBox="40 0 1120 490" role="img" aria-labelledby="desk-t desk-d">
+        <title id="desk-t">Diagram: one monitor connected to two computers</title>
+        <desc id="desk-d">A monitor is connected to a Linux laptop by HDMI and to a second computer by Thunderbolt. A keyboard, mouse and webcam plug into a USB hub inside the monitor. The numbered key below the diagram describes each part and says which computer is on screen.</desc>
+
+        <path class="cable cable-a" d="M215 352 C 215 300, 360 300, 470 282"/>
+        <path class="cable cable-b" d="M985 352 C 985 300, 840 300, 730 282"/>
+        <path class="usb usb-a" d="M560 334 C 430 340, 300 352, 262 362"/>
+        <path class="usb usb-b" d="M640 334 C 770 340, 900 352, 938 362"/>
+        <path class="usb" d="M600 386 L600 340"/>
+
+        <!-- monitor -->
+        <rect class="fill" x="250" y="18" width="700" height="262" rx="12"/>
+        <rect class="line" x="250" y="18" width="700" height="262" rx="12"/>
+        <svg x="266" y="34" width="668" height="230" viewBox="0 0 668 230">
+          <g class="shot shot-a">
+            <rect width="668" height="230" rx="4" fill="var(--screen-a)"/>
+            <rect width="668" height="14" fill="currentColor" opacity="0.14"/>
+            <rect x="10" y="24" width="318" height="196" rx="5" fill="var(--bg)"/>
+            <rect x="338" y="24" width="320" height="92" rx="5" fill="var(--bg)"/>
+            <rect x="338" y="126" width="155" height="94" rx="5" fill="var(--bg)"/>
+            <rect x="503" y="126" width="155" height="94" rx="5" fill="var(--bg)"/>
+            <g fill="currentColor" opacity="0.22">
+              <rect x="26" y="42" width="120" height="7" rx="3.5"/><rect x="26" y="58" width="250" height="6" rx="3"/><rect x="26" y="72" width="210" height="6" rx="3"/><rect x="26" y="86" width="230" height="6" rx="3"/>
+              <rect x="354" y="40" width="140" height="7" rx="3.5"/><rect x="354" y="56" width="270" height="6" rx="3"/><rect x="354" y="70" width="230" height="6" rx="3"/>
+              <rect x="519" y="144" width="110" height="7" rx="3.5"/><rect x="519" y="160" width="90" height="7" rx="3.5"/>
+            </g>
+            <circle cx="415" cy="173" r="26" fill="none" stroke="currentColor" stroke-opacity="0.25" stroke-width="7"/>
+          </g>
+          <g class="shot shot-b">
+            <rect width="668" height="230" rx="4" fill="var(--screen-b)"/>
+            <rect width="668" height="12" fill="currentColor" opacity="0.12"/>
+            <rect x="150" y="34" width="368" height="166" rx="7" fill="var(--bg)"/>
+            <rect x="150" y="34" width="368" height="22" rx="7" fill="currentColor" opacity="0.08"/>
+            <g fill="currentColor" opacity="0.22">
+              <rect x="170" y="74" width="150" height="9" rx="4.5"/><rect x="170" y="94" width="320" height="6" rx="3"/><rect x="170" y="108" width="290" height="6" rx="3"/><rect x="170" y="122" width="250" height="6" rx="3"/>
+              <rect x="170" y="148" width="140" height="34" rx="4"/><rect x="322" y="148" width="168" height="34" rx="4" opacity="0.5"/>
+            </g>
+          </g>
+        </svg>
+        <circle class="led" cx="928" cy="272" r="2.4"/>
+        <path class="fill" d="M577 280 h46 l7 50 h-60 z"/><path class="line" d="M577 280 h46 l7 50 h-60 z"/>
+        <rect class="fill" x="508" y="330" width="184" height="10" rx="5"/><rect class="line" x="508" y="330" width="184" height="10" rx="5"/>
+
+        <!-- keyboard, mouse, webcam -->
+        <rect class="fill" x="486" y="386" width="214" height="56" rx="8"/><rect class="line" x="486" y="386" width="214" height="56" rx="8"/>
+        <g fill="currentColor" opacity="0.28">
+          <rect x="500" y="398" width="186" height="8" rx="2"/><rect x="500" y="412" width="186" height="8" rx="2"/><rect x="530" y="426" width="126" height="8" rx="2"/>
+        </g>
+        <rect class="fill" x="716" y="390" width="30" height="48" rx="15"/><rect class="line" x="716" y="390" width="30" height="48" rx="15"/><path class="line" d="M731 392 v12"/>
+        <rect class="fill" x="584" y="4" width="32" height="12" rx="4"/><rect class="line" x="584" y="4" width="32" height="12" rx="4"/><circle cx="600" cy="10" r="2.4" fill="currentColor"/>
+
+        <!-- computer A -->
+        <path class="fill" d="M128 352 h174 a5 5 0 0 1 5 5 v70 h-184 v-70 a5 5 0 0 1 5 -5z"/><path class="line" d="M128 352 h174 a5 5 0 0 1 5 5 v70 h-184 v-70 a5 5 0 0 1 5 -5z"/>
+        <path class="fill" d="M102 427 h226 l-10 12 h-206 z"/><path class="line" d="M102 427 h226 l-10 12 h-206 z"/>
+        <rect x="134" y="361" width="162" height="58" rx="2" fill="var(--screen-a)"/>
+        <!-- computer B -->
+        <path class="fill" d="M898 352 h174 a5 5 0 0 1 5 5 v70 h-184 v-70 a5 5 0 0 1 5 -5z"/><path class="line" d="M898 352 h174 a5 5 0 0 1 5 5 v70 h-184 v-70 a5 5 0 0 1 5 -5z"/>
+        <path class="fill" d="M872 427 h226 l-10 12 h-206 z"/><path class="line" d="M872 427 h226 l-10 12 h-206 z"/>
+        <rect x="904" y="361" width="162" height="58" rx="2" fill="var(--screen-b)"/>
+
+        <!-- callout numbers -->
+        <g class="num" aria-hidden="true">
+          <circle cx="215" cy="460" r="11"/><text x="215" y="460">1</text>
+          <circle cx="985" cy="460" r="11"/><text x="985" y="460">2</text>
+          <circle cx="600" cy="360" r="11"/><text x="600" y="360">3</text>
+          <circle cx="770" cy="414" r="11"/><text x="770" y="414">4</text>
+        </g>
+      </svg>
+
+      <ol class="key">
+        <li><b>1</b><span><strong>This Linux machine</strong> on HDMI-1, with a USB-C cable to the monitor’s hub.<span class="onscreen onscreen-a">On screen</span></span></li>
+        <li><b>2</b><span><strong>Your other computer</strong> on Thunderbolt: a work laptop, a Mac, anything.<span class="onscreen onscreen-b">On screen</span></span></li>
+        <li><b>3</b><span><strong>The monitor’s USB hub.</strong> Its KVM hands the hub to whichever computer is on screen.</span></li>
+        <li><b>4</b><span><strong>Keyboard, mouse and webcam</strong>, plugged into the hub. They follow the picture.</span></li>
+      </ol>
+    </div>
+  </div>
+
+  <section id="how" aria-labelledby="how-h">
+    <div class="wrap">
+      <h2 id="how-h">What moves when you switch</h2>
+      <div class="intro"><p>You pair each input with a USB port once, in the monitor’s menu. After that, a single switch carries all three.</p></div>
+      <table class="spec">
+        <thead><tr><th scope="col">Moves</th><th scope="col">Where</th><th scope="col">How</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">The picture</th><td>The monitor’s input</td><td>Flipside writes the input setting over the display cable (DDC/CI, VCP <code>0x60</code>). The monitor still listens on the inputs it isn’t showing, so either computer can switch it back.</td></tr>
+          <tr><th scope="row">Keyboard, mouse, webcam</th><td>The monitor’s USB hub</td><td>The monitor’s built-in KVM gives the hub to the computer on screen. Flipside doesn’t touch USB itself.</td></tr>
+          <tr><th scope="row">Your sound</th><td>The default audio output</td><td>Flipside’s background service moves PipeWire to your laptop speakers or headphones when the picture leaves, and back to the monitor when it returns.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="use-h">
+    <div class="wrap">
+      <h2 id="use-h">From the panel, or a terminal</h2>
+      <div class="intro"><p>A COSMIC panel applet covers what the monitor’s buttons do. The <code>flipside</code> command does the same things and makes a good keyboard shortcut.</p></div>
+      <div class="ways">
+        <figure>
+          <div class="popup" aria-hidden="true">
+            <div class="row"><div class="grow"><div class="t">DELL U4025QW</div><div class="c">HDMI-A-1 · DDC/CI</div></div></div>
+            <hr>
+            <div class="row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 3 5 14h6l-1 7 8-11h-6z"/></svg><span class="grow">Thunderbolt</span></div>
+            <div class="row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2.5" y="4" width="19" height="12.5" rx="2"/></svg><span class="grow">DisplayPort-1</span></div>
+            <div class="row on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2.5" y="4" width="19" height="12.5" rx="2"/></svg><span class="grow">HDMI-1</span><span class="tick">✓</span></div>
+            <hr>
+            <div class="row c">Display</div>
+            <div class="row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/></svg><div class="bar"><i style="width:75%"></i></div><span class="n">75</span></div>
+            <div class="row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg><div class="bar"><i style="width:75%"></i></div><span class="n">75</span></div>
+            <div class="pills"><span>Standard</span><span>Movie</span><span class="on">Game</span></div>
+            <hr>
+            <div class="row c">Split screen</div>
+            <div class="row"><span class="grow">Layout</span><span class="sel">Off ▾</span></div>
+            <div class="row"><span class="grow">Second window</span><span class="sel">Thunderbolt ▾</span></div>
+            <hr>
+            <div class="row c">Monitor speakers</div>
+            <div class="row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6"/></svg><div class="bar"><i style="width:30%"></i></div><span class="n">30</span></div>
+            <hr>
+            <div class="item">Switch to next input</div>
+            <div class="item">Refresh</div>
+          </div>
+          <figcaption>The applet’s popup (illustration). Scroll on the panel icon to change the monitor’s volume.</figcaption>
+        </figure>
+        <div>
+          <div class="term" role="region" aria-label="Example terminal session" tabindex="0">
+<pre><span class="ps">$ </span><span class="cmd">flipside</span>
+DELL U4025QW on HDMI-A-1 (/dev/i2c-11)
+    0x19  Thunderbolt
+    0x0F  DisplayPort-1
+  → 0x11  HDMI-1
+
+<span class="ps">$ </span><span class="cmd">flipside switch tb</span>
+switched DELL U4025QW to Thunderbolt (0x19)
+
+<span class="ps">$ </span><span class="cmd">flipside volume +5</span>
+DELL U4025QW: volume 35/100</pre>
+          </div>
+          <dl class="cmds">
+            <dt>switch next</dt><dd>Go to the next input. Or name one: <code>hdmi</code>, <code>tb</code>, <code>dp</code>, or a label from your config.</dd>
+            <dt>brightness 70</dt><dd>Also <code>contrast</code>. Nudge with <code>+10</code> or <code>-10</code>.</dd>
+            <dt>volume mute</dt><dd>The monitor’s own speakers: a level, <code>+5</code>, <code>mute</code> or <code>unmute</code>.</dd>
+            <dt>mode movie</dt><dd>Display mode. <code>preset</code> sets the color preset.</dd>
+            <dt>pbp 50/50 --with tb</dt><dd>Picture-by-picture: <code>80/20</code>, <code>75/25</code>, <code>off</code> and more.</dd>
+            <dt>audio local</dt><dd>Send system sound to the laptop now, or back to the <code>monitor</code>.</dd>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="idle-h">
+    <div class="wrap">
+      <h2 id="idle-h">When you step away</h2>
+      <div class="intro"><p>The background service dims the monitor before your desktop turns it off, and puts the brightness back the moment you return.</p></div>
+      <div class="idle">
+        <figure style="margin:0">
+          <svg class="chart" viewBox="0 0 560 250" role="img" aria-labelledby="chart-t chart-d">
+            <title id="chart-t">Monitor brightness over 25 minutes of idle time</title>
+            <desc id="chart-d">Brightness stays at 75 percent for 10 minutes, fades to 20 percent over three seconds, and stays there until 20 minutes, when the desktop turns the screen off. Any key or mouse movement restores 75 percent immediately.</desc>
+            <line class="grid" x1="48" y1="40" x2="540" y2="40"/>
+            <line class="grid" x1="48" y1="150" x2="540" y2="150"/>
+            <line class="axis" x1="48" y1="200" x2="540" y2="200"/>
+            <line class="axis" x1="48" y1="20" x2="48" y2="200"/>
+            <text x="40" y="44" text-anchor="end">75%</text>
+            <text x="40" y="154" text-anchor="end">20%</text>
+            <text x="40" y="204" text-anchor="end">off</text>
+            <g text-anchor="middle">
+              <text x="48" y="224">0</text><text x="146" y="224">5</text><text x="245" y="224">10</text><text x="343" y="224">15</text><text x="442" y="224">20</text><text x="540" y="224">25 min</text>
+            </g>
+            <path class="area" d="M48 40 H245 L249 150 H442 V200 H48 Z"/>
+            <path class="trace" d="M48 40 H245 L249 150 H442 V200 H520"/>
+            <path class="back" d="M520 200 V40"/>
+            <circle cx="520" cy="40" r="4" fill="var(--live)"/>
+            <text class="note" x="253" y="140">dims to 20%</text>
+            <text class="note" x="436" y="190" text-anchor="end">screen off</text>
+            <text class="note" x="512" y="32" text-anchor="end">you’re back: 75%</text>
+          </svg>
+          <figcaption class="small secondary" style="margin-top:0.6rem">Default timings. Both are adjustable: the dim in Flipside’s config, the screen-off time in COSMIC’s power settings.</figcaption>
+        </figure>
+        <div class="notes">
+          <div><h3>Never dims the other computer</h3><p>If the monitor is showing your other computer, or picture-by-picture is on, the service leaves brightness alone.</p></div>
+          <div><h3>Sound follows the picture</h3><p>Switch away and audio moves to your laptop. Switch back and it returns to the monitor. If you pick an output yourself, it stays until the next switch.</p></div>
+          <div><h3>Your layout survives split screen</h3><p>Picture-by-picture changes the resolution, and COSMIC rearranges your displays. Flipside saves the arrangement first and puts it back.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="install" aria-labelledby="install-h">
+    <div class="wrap">
+      <h2 id="install-h">Install</h2>
+      <div class="intro"><p>Packages are on the <a href="../README.md" data-repo="/releases">releases page</a>. To build your own you need Rust 1.85 or newer, <code>pkg-config</code>, <code>libxkbcommon-dev</code> and <code>libwayland-dev</code>.</p></div>
+      <ol class="steps">
+        <li>
+          <h3>Build and install the package</h3>
+          <p>No root needed after this: a udev rule gives whoever is logged in access to the monitor’s control channel.</p>
+          <div class="code"><pre><span class="cm"># Debian, Ubuntu, Pop!_OS</span>
+make deb && sudo apt install ./dist/flipside_*.deb
+<span class="cm"># Fedora, openSUSE: make rpm · Arch: make arch</span>
+<span class="cm"># Anything else:</span>
+make && sudo make install</pre><button class="copy" type="button" data-copy="make deb && sudo apt install ./dist/flipside_*.deb">Copy</button></div>
+        </li>
+        <li>
+          <h3>Pair inputs with USB ports on the monitor</h3>
+          <p>In the monitor’s menu, find the USB or KVM settings and give each input its USB upstream port. Check that DDC/CI is on. You only do this once.</p>
+        </li>
+        <li>
+          <h3>Switch</h3>
+          <p>Bind this to a keyboard shortcut in your desktop’s settings.</p>
+          <div class="code"><pre>flipside switch next</pre><button class="copy" type="button" data-copy="flipside switch next">Copy</button></div>
+        </li>
+        <li>
+          <h3>On COSMIC, add the applet</h3>
+          <p>Settings → Desktop → Panel → Applets → Add applet → Flipside.</p>
+        </li>
+      </ol>
+      <p class="small secondary" style="margin-top:2rem">Something not working? See <a href="../README.md" data-repo="#troubleshooting">troubleshooting</a> and the <a href="../README.md" data-repo="#config--configflipsideconfigtoml">configuration reference</a>.</p>
+    </div>
+  </section>
+
+  <section id="compatibility" aria-labelledby="compat-h">
+    <div class="wrap">
+      <h2 id="compat-h">Compatibility</h2>
+      <div class="intro"><p>Built and tested on one monitor. Others with the same kind of KVM should behave the same way.</p></div>
+      <table class="spec compat">
+        <thead><tr><th scope="col">Monitor</th><th scope="col">Status</th><th scope="col">Notes</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Dell U4025QW</th><td><span class="status tested">Tested</span></td><td>HDMI and USB-C upstream to Linux, Thunderbolt to a second computer.</td></tr>
+          <tr><th scope="row">Dell U3424WE, U3224KB, U2724DE</th><td><span class="status expected">Should work</span></td><td>Built-in KVM. Not yet tested; reports welcome.</td></tr>
+          <tr><th scope="row">Other DDC/CI monitors</th><td><span class="status">Partly</span></td><td>Input switching and brightness. No KVM, so USB devices stay put.</td></tr>
+        </tbody>
+      </table>
+      <ul class="limits">
+        <li><strong>Picture-in-picture</strong> isn’t available: the U4025QW advertises it but ignores the command.</li>
+        <li><strong>Restoring the display layout</strong> after picture-by-picture works on COSMIC only.</li>
+        <li><strong>Idle dimming</strong> needs a Wayland compositor with the idle-notify protocol, such as COSMIC, Sway, Hyprland or KDE.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <div>
+      <strong style="color:var(--ink)">Flipside</strong> · MIT License
+      <nav aria-label="Project">
+        <a href="../README.md" data-repo="">Source</a>
+        <a href="../README.md" data-repo="#readme">Documentation</a>
+        <a href="../README.md" data-repo="/releases">Releases</a>
+        <a href="../README.md" data-repo="/issues">Issues</a>
+      </nav>
+    </div>
+    <p>Flipside is an independent project. It is not affiliated with, endorsed by, or sponsored by Dell Technologies. Dell and UltraSharp are trademarks of Dell Inc. or its subsidiaries, named here only to say which hardware Flipside works with. Flipside contains no Dell software.</p>
+  </div>
+</footer>
+
+<script>
+(() => {
+  // Served from <user>.github.io/<repo>/: point project links at the repository.
+  const host = location.hostname;
+  if (host.endsWith(".github.io")) {
+    const user = host.split(".")[0];
+    const repo = location.pathname.split("/").filter(Boolean)[0] || user + ".github.io";
+    const base = `https://github.com/${user}/${repo}`;
+    document.querySelectorAll("[data-repo]").forEach(a => { a.href = base + a.dataset.repo; });
+  }
+
+  // The diagram changes only when asked.
+  const figure = document.getElementById("figure");
+  const desk = document.getElementById("desk");
+  document.querySelectorAll('input[name="active"]').forEach(r => r.addEventListener("change", () => {
+    figure.dataset.active = desk.dataset.active = r.value;
+  }));
+
+  document.querySelectorAll(".copy").forEach(btn => btn.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(btn.dataset.copy);
+      btn.textContent = "Copied";
+    } catch {
+      btn.textContent = "Select and copy";
+    }
+    setTimeout(() => { btn.textContent = "Copy"; }, 1600);
+  }));
+})();
+</script>
+</body>
+</html>

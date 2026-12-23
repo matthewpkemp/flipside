@@ -1,0 +1,18 @@
+Package: flipside
+Version: @VERSION@
+Section: utils
+Priority: optional
+Architecture: @ARCH@
+Installed-Size: @SIZE@
+Depends: libc6, udev@SHLIBS@
+Recommends: pulseaudio-utils
+Conflicts: dellkvm
+Replaces: dellkvm
+Provides: dellkvm
+Maintainer: Flipside contributors <noreply@example.invalid>
+Homepage: https://github.com/matthewpkemp/flipside
+Description: Flip your monitor and its KVM between computers (DDC/CI)
+ Switches Dell monitor inputs over DDC/CI; the built-in KVM's USB hub follows.
+ Also brightness, speaker volume, picture-by-picture and idle dimming.
+ Provides the `flipside` CLI (bindable to a keyboard shortcut) and a COSMIC
+ panel applet. A udev rule grants the logged-in user DDC/CI access, no sudo.

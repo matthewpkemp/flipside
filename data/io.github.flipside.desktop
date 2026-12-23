@@ -1,0 +1,23 @@
+[Desktop Entry]
+Type=Application
+Name=Flipside: Next Input
+GenericName=Monitor Input Switcher
+Comment=Flip your monitor (and its KVM) to the next input
+Exec=flipside switch next
+Icon=io.github.flipside
+Terminal=false
+Categories=Settings;HardwareSettings;
+Keywords=dell;kvm;monitor;input;ddc;display;usb;
+Actions=thunderbolt;hdmi;displayport;
+
+[Desktop Action thunderbolt]
+Name=Switch to Thunderbolt / USB-C
+Exec=flipside switch usb-c
+
+[Desktop Action hdmi]
+Name=Switch to HDMI
+Exec=flipside switch hdmi
+
+[Desktop Action displayport]
+Name=Switch to DisplayPort
+Exec=flipside switch dp

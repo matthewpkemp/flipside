@@ -1,0 +1,17 @@
+[package]
+name = "cosmic-applet-flipside"
+description = "Flipside COSMIC panel applet: monitor input, KVM, brightness, volume"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+
+[dependencies]
+flipside-core.workspace = true
+tokio = { version = "1", features = ["rt", "time"] }
+
+[dependencies.libcosmic]
+git = "https://github.com/pop-os/libcosmic"
+default-features = false
+features = ["applet", "applet-token", "tokio", "wayland", "dbus-config", "multi-window"]

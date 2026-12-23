@@ -1,0 +1,18 @@
+[workspace]
+resolver = "2"
+members = ["crates/flipside-core", "crates/flipside", "crates/cosmic-applet-flipside"]
+default-members = ["crates/flipside-core", "crates/flipside"]
+
+[workspace.package]
+version = "0.7.0"
+edition = "2021"
+license = "MIT"
+repository = "https://github.com/matthewpkemp/flipside"
+homepage = "https://matthewpkemp.github.io/flipside/"
+
+[workspace.dependencies]
+flipside-core = { path = "crates/flipside-core" }
+
+[profile.release]
+lto = "thin"
+strip = true

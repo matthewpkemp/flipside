@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.flipside</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <name>Flipside</name>
+  <summary>Flip your monitor and its KVM between computers</summary>
+  <description>
+    <p>Flipside switches a monitor's input over DDC/CI. On Dell monitors with a
+    built-in KVM, the USB hub (keyboard, mouse, webcam) moves along with the input.
+    It also controls brightness, speaker volume and picture-by-picture, moves system
+    audio with the KVM, and dims the monitor when you're idle.</p>
+    <p>Flipside is an independent project, not affiliated with or endorsed by Dell.
+    Dell is a trademark of Dell Inc.</p>
+  </description>
+  <launchable type="desktop-id">io.github.flipside.desktop</launchable>
+  <developer id="io.github.flipside"><name>Flipside contributors</name></developer>
+  <url type="homepage">https://matthewpkemp.github.io/flipside/</url>
+  <url type="bugtracker">https://github.com/matthewpkemp/flipside/issues</url>
+  <url type="vcs-browser">https://github.com/matthewpkemp/flipside</url>
+  <content_rating type="oars-1.1"/>
+  <releases><release version="0.7.0" date="2026-12-22"><description><p>Renamed from dellkvm to Flipside.</p></description></release><release version="0.6.0" date="2026-12-22"/><release version="0.5.0" date="2026-12-22"/><release version="0.4.0" date="2026-12-22"/><release version="0.3.0" date="2026-12-22"/><release version="0.2.0" date="2026-12-22"/></releases>
+</component>

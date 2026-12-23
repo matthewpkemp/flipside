@@ -1,0 +1,15 @@
+[package]
+name = "flipside"
+description = "Flip your monitor and its KVM between computers over DDC/CI"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+
+[dependencies]
+flipside-core.workspace = true
+clap = { version = "4", features = ["derive"] }
+serde_json = "1"
+wayland-client = "0.31"
+wayland-protocols = { version = "0.32", features = ["client", "staging"] }

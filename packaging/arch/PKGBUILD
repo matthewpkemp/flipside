@@ -1,0 +1,26 @@
+# Maintainer: Flipside contributors
+pkgname=flipside
+pkgver=${PKGVER:-0.7.0}
+pkgrel=1
+pkgdesc="Flip your monitor and its KVM between computers over DDC/CI (CLI + COSMIC applet)"
+url="https://github.com/matthewpkemp/flipside"
+arch=('x86_64' 'aarch64')
+license=('MIT')
+depends=('systemd' 'libxkbcommon' 'wayland')
+makedepends=('cargo')
+conflicts=('dellkvm')
+replaces=('dellkvm')
+optdepends=('libpulse: audio follows the KVM (pactl)')
+install=flipside.install
+source=("$pkgname-$pkgver.tar.gz")
+sha256sums=('SKIP')
+
+build() {
+  cd "$pkgname-$pkgver"
+  make all
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+  make install DESTDIR="$pkgdir" PREFIX=/usr
+}

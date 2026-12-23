@@ -1,0 +1,14 @@
+#!/bin/sh
+set -e
+if [ "$1" = configure ]; then
+    modprobe i2c-dev 2>/dev/null || true
+    if command -v udevadm >/dev/null; then
+        udevadm control --reload || true
+        udevadm trigger -s i2c-dev -s hidraw || true
+    fi
+    # Start the audio-follows-KVM service for every user at their next login.
+    if command -v systemctl >/dev/null; then
+        systemctl --global enable flipside.service >/dev/null 2>&1 || true
+    fi
+    command -v gtk-update-icon-cache >/dev/null && gtk-update-icon-cache -q /usr/share/icons/hicolor || true
+fi
