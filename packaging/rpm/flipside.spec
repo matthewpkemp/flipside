@@ -5,7 +5,7 @@ Summary:        Flip your monitor and its KVM between computers (DDC/CI)
 License:        MIT
 URL:            https://github.com/matthewpkemp/flipside
 Source0:        %{name}-%{version}.tar.gz
-BuildRequires:  cargo, rust, gcc, make, pkgconfig(xkbcommon), pkgconfig(wayland-client)
+BuildRequires:  cargo, rust, gcc, make, systemd-rpm-macros, pkgconfig(xkbcommon), pkgconfig(wayland-client)
 Requires:       systemd-udev
 Recommends:     pulseaudio-utils
 Obsoletes:      dellkvm < 0.7.0
