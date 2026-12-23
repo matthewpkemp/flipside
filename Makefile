@@ -83,7 +83,7 @@ udev:
 	install -Dm644 data/flipside-modules.conf $(MODLOAD)/flipside.conf
 	modprobe i2c-dev
 	udevadm control --reload
-	udevadm trigger -s i2c-dev -s hidraw
+	udevadm trigger -s i2c-dev
 
 tarball:
 	mkdir -p $(DIST)
@@ -117,8 +117,8 @@ arch: tarball
 	cp $(BUILD)/arch/*.pkg.tar.* $(DIST)/
 
 dist: deb tarball
-	-@command -v rpmbuild >/dev/null && $(MAKE) rpm || echo "skip rpm (no rpmbuild)"
-	-@command -v makepkg  >/dev/null && $(MAKE) arch || echo "skip arch (no makepkg)"
+	@if command -v rpmbuild >/dev/null; then $(MAKE) rpm; else echo "skip rpm (no rpmbuild)"; fi
+	@if command -v makepkg  >/dev/null; then $(MAKE) arch; else echo "skip arch (no makepkg)"; fi
 	@ls -l $(DIST)
 
 clean:

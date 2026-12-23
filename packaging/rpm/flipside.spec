@@ -5,15 +5,15 @@ Summary:        Flip your monitor and its KVM between computers (DDC/CI)
 License:        MIT
 URL:            https://github.com/matthewpkemp/flipside
 Source0:        %{name}-%{version}.tar.gz
-BuildRequires:  cargo, rust, pkgconfig(xkbcommon), pkgconfig(wayland-client)
+BuildRequires:  cargo, rust, gcc, make, pkgconfig(xkbcommon), pkgconfig(wayland-client)
 Requires:       systemd-udev
 Recommends:     pulseaudio-utils
 Obsoletes:      dellkvm < 0.7.0
 Provides:       dellkvm = %{version}-%{release}
 
 %description
-Linux counterpart to Dell Display and Peripheral Manager KVM switching:
-a CLI and a COSMIC panel applet.
+Switch a shared Dell monitor and its built-in KVM from your Linux computer
+over DDC/CI: a CLI, a background service and a COSMIC panel applet.
 
 %prep
 %autosetup
@@ -27,7 +27,7 @@ make install DESTDIR=%{buildroot} PREFIX=/usr UDEVDIR=%{_udevrulesdir}
 %post
 modprobe i2c-dev >/dev/null 2>&1 || :
 udevadm control --reload >/dev/null 2>&1 || :
-udevadm trigger -s i2c-dev -s hidraw >/dev/null 2>&1 || :
+udevadm trigger -s i2c-dev >/dev/null 2>&1 || :
 systemctl --global enable flipside.service >/dev/null 2>&1 || :
 
 %preun

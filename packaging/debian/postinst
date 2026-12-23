@@ -4,7 +4,7 @@ if [ "$1" = configure ]; then
     modprobe i2c-dev 2>/dev/null || true
     if command -v udevadm >/dev/null; then
         udevadm control --reload || true
-        udevadm trigger -s i2c-dev -s hidraw || true
+        udevadm trigger -s i2c-dev || true
     fi
     # Start the audio-follows-KVM service for every user at their next login.
     if command -v systemctl >/dev/null; then

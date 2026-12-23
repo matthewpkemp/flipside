@@ -172,15 +172,15 @@ the system volume for the HDMI/DP audio output in COSMIC's sound settings.
 ### Picture-by-picture
 
 Dell keeps the PBP layout in VCP `0xE9` and the second window's input in `0xE8`.
-Neither is in the MCCS standard. Measured on a U4025QW, the main (left) input's
-link re-modes to the width it gets:
+Neither is in the MCCS standard. Measured on a U4025QW over both HDMI and
+Thunderbolt, the main (left) input's link re-modes to the width it gets:
 
 | Layout | `0xE9` | Main input gets |
 |---|---|---|
 | 50/50 | `0x24` | 2560×2160 |
 | 80/20 · 75/25 | `0x28` · `0x2A` | 4096 · 3840 ×2160 |
 | 25/75 · 20/80 | `0x29` · `0x27` | 1280 · 1024 ×2160 |
-| Multi-window A/B | `0x21` · `0x22` | 2560×1080 |
+| Multi-window A/B | `0x21` · `0x22` | 2560×1080 over HDMI; over Thunderbolt the link stays 5120×2160 and the monitor scales it |
 | PIP small/large | `0x01` · `0x02` | advertised, but the U4025QW ignores it |
 
 The keyboard and mouse stay with the main input. Use `flipside switch` to move them.
