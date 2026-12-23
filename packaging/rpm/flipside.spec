@@ -1,3 +1,6 @@
+# The binaries are stripped at link time (see Cargo.toml), so there's no debuginfo to ship.
+%global debug_package %{nil}
+
 Name:           flipside
 Version:        %{version}
 Release:        1%{?dist}

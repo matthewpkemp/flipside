@@ -497,16 +497,16 @@ DELL U4025QW: volume 35/100</pre>
   <section id="install" aria-labelledby="install-h">
     <div class="wrap">
       <h2 id="install-h">Install</h2>
-      <div class="intro"><p>Packages are on the <a href="../README.md" data-repo="/releases">releases page</a>. To build your own you need Rust 1.85 or newer, <code>pkg-config</code>, <code>libxkbcommon-dev</code> and <code>libwayland-dev</code>.</p></div>
+      <div class="intro"><p>Download the <code>.deb</code> or <code>.rpm</code> from the <a href="../README.md" data-repo="/releases">releases page</a>. To build your own you need Rust 1.85 or newer, <code>pkg-config</code>, <code>libxkbcommon-dev</code> and <code>libwayland-dev</code>.</p></div>
       <ol class="steps">
         <li>
-          <h3>Build and install the package</h3>
+          <h3>Install the package</h3>
           <p>No root needed after this: a udev rule gives whoever is logged in access to the monitor’s control channel.</p>
           <div class="code"><pre><span class="cm"># Debian, Ubuntu, Pop!_OS</span>
-make deb && sudo apt install ./dist/flipside_*.deb
-<span class="cm"># Fedora, openSUSE: make rpm · Arch: make arch</span>
-<span class="cm"># Anything else:</span>
-make && sudo make install</pre><button class="copy" type="button" data-copy="make deb && sudo apt install ./dist/flipside_*.deb">Copy</button></div>
+sudo apt install ./flipside_*_amd64.deb
+<span class="cm"># Fedora</span>
+sudo dnf install ./flipside-*.x86_64.rpm
+<span class="cm"># Or build it: make deb · make rpm · make arch · make && sudo make install</span></pre><button class="copy" type="button" data-copy="sudo apt install ./flipside_*_amd64.deb">Copy</button></div>
         </li>
         <li>
           <h3>Pair inputs with USB ports on the monitor</h3>

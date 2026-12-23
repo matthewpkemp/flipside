@@ -59,13 +59,22 @@ Website: the [`docs/`](docs/) folder is a one-page site for GitHub Pages (see
 
 ## Install
 
-Build deps: Rust ≥ 1.85, `pkg-config`, `libxkbcommon-dev`, `libwayland-dev`
-(the CLI alone needs only Rust: `make cli`).
+Download the package for your distribution from the
+[releases page](https://github.com/matthewpkemp/flipside/releases), then:
+
+```sh
+sudo apt install ./flipside_*_amd64.deb     # Debian, Ubuntu, Pop!_OS
+sudo dnf install ./flipside-*.x86_64.rpm    # Fedora
+```
+
+Or build it yourself. Build deps: Rust ≥ 1.85, `pkg-config`, `libxkbcommon-dev`,
+`libwayland-dev` (the CLI alone needs only Rust: `make cli`).
 
 ```sh
 make deb && sudo apt install ./dist/flipside_*.deb   # Debian/Ubuntu/Pop!_OS
-make rpm   # Fedora/openSUSE    make arch  # Arch (makepkg)
-make && sudo make install                           # anything else
+make rpm                                             # Fedora/openSUSE
+make arch                                            # Arch (makepkg)
+make && sudo make install                            # anything else
 ```
 
 Installing loads `i2c-dev`, installs `70-flipside.rules` (a `uaccess` tag, so
