@@ -205,6 +205,13 @@ impl Monitor {
     pub fn cache_file(&self, ext: &str) -> PathBuf {
         crate::kvm::cache_dir().join(format!("{}.{ext}", file_safe(&self.id())))
     }
+    /// The kernel's name for this monitor's i2c adapter, e.g.
+    /// "AUX USBC1/DDI TC1/PHY TC1" or "i915 gmbus tc3".
+    pub fn adapter_name(&self) -> String {
+        fs::read_to_string(format!("/sys/bus/i2c/devices/i2c-{}/name", self.bus))
+            .map(|s| s.trim().to_string())
+            .unwrap_or_default()
+    }
     pub fn open(&self) -> Result<Ddc> {
         Ddc::open_bus(self.bus)
     }

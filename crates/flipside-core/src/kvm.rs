@@ -648,17 +648,29 @@ impl Kvm {
             return avail.contains(&v).then_some(v).or(Some(0x11));
         }
         if conn.starts_with("DP") {
-            let dp_like: Vec<u8> = avail
-                .iter()
-                .copied()
-                .filter(|v| matches!(v, 0x0F | 0x10 | 0x13 | 0x19 | 0x1B))
-                .collect();
-            if dp_like.len() == 1 {
-                return Some(dp_like[0]);
-            }
+            return dp_local_input(&self.monitor.adapter_name(), &avail);
         }
         None
     }
+}
+
+/// Which monitor input a DisplayPort connector is on. Intel names the AUX
+/// channel of a USB-C/Thunderbolt port "AUX USBC1/DDI TC1/PHY TC1", which
+/// points at the monitor's one USB-C/Thunderbolt input. Without that evidence
+/// only an unambiguous answer counts: guessing wrong would send audio away and
+/// skip dimming while the monitor is showing this computer.
+pub(crate) fn dp_local_input(adapter: &str, avail: &[u8]) -> Option<u8> {
+    let unique = |set: &[u8]| {
+        let v: Vec<u8> = avail.iter().copied().filter(|x| set.contains(x)).collect();
+        (v.len() == 1).then(|| v[0])
+    };
+    let a = adapter.to_uppercase();
+    if a.contains("USBC") || a.contains("DDI TC") {
+        if let Some(v) = unique(&[0x19, 0x1B, 0x13]) {
+            return Some(v);
+        }
+    }
+    unique(&[0x0F, 0x10, 0x13, 0x19, 0x1B])
 }
 
 fn parse_num(t: &str) -> Option<u8> {

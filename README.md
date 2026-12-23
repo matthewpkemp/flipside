@@ -128,8 +128,8 @@ computer, use Dell Display and Peripheral Manager there (or the monitor's button
 monitor = "ABC1234"               # serial/model/connector, if you have several
 cycle   = ["HDMI-1", "Thunderbolt"] # what `switch next` toggles between
 
-local_input = "HDMI-1"            # this machine's input; auto-detected from the
-                                  # connector for HDMI, needed for USB-C/DP alt mode
+local_input = "HDMI-1"            # this machine's input; auto-detected for HDMI and
+                                  # Intel USB-C/Thunderbolt ports, else set it here
 restore_layout = true             # put COSMIC's display arrangement back after PBP changes
 [labels]
 "HDMI-1"      = "Linux"

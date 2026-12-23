@@ -1,6 +1,6 @@
 # Maintainer: Flipside contributors
 pkgname=flipside
-pkgver=${PKGVER:-0.7.1}
+pkgver=${PKGVER:-0.7.2}
 pkgrel=1
 pkgdesc="Flip your monitor and its KVM between computers over DDC/CI (CLI + COSMIC applet)"
 url="https://github.com/matthewpkemp/flipside"

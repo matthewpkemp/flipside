@@ -986,7 +986,7 @@ dependencies = [
 
 [[package]]
 name = "cosmic-applet-flipside"
-version = "0.7.1"
+version = "0.7.2"
 dependencies = [
  "flipside-core",
  "libcosmic",
@@ -1637,7 +1637,7 @@ dependencies = [
 
 [[package]]
 name = "flipside"
-version = "0.7.1"
+version = "0.7.2"
 dependencies = [
  "clap",
  "flipside-core",
@@ -1648,7 +1648,7 @@ dependencies = [
 
 [[package]]
 name = "flipside-core"
-version = "0.7.1"
+version = "0.7.2"
 dependencies = [
  "libc",
  "serde",

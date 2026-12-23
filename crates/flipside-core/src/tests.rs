@@ -200,8 +200,9 @@ fn local_input_from_connector() {
     use crate::kvm::Kvm;
     use crate::monitor::Monitor;
     let caps = Capabilities::parse(U4025QW_CAPS);
+    // A bus number with no sysfs entry, so the test never reads real hardware.
     let mon = |c: &str| Monitor {
-        bus: 11,
+        bus: 99_999,
         connector: c.into(),
         edid: Edid::default(),
     };
@@ -300,4 +301,22 @@ fn cache_file_names_are_safe() {
     assert_eq!(file_safe("J7NQ-HJ4_1"), "J7NQ-HJ4_1");
     assert_eq!(file_safe("../../.bashrc"), "_______bashrc");
     assert_eq!(file_safe("a/b c"), "a_b_c");
+}
+
+#[test]
+fn usb_c_port_picks_the_thunderbolt_input() {
+    use crate::kvm::dp_local_input;
+    let caps = Capabilities::parse(U4025QW_CAPS);
+    let inputs = caps.inputs(); // Thunderbolt 0x19, DisplayPort 0x0F, HDMI 0x11
+    assert_eq!(
+        dp_local_input("AUX USBC1/DDI TC1/PHY TC1", inputs),
+        Some(0x19)
+    );
+    // No USB-C evidence (native DP, AMD, NVIDIA, unknown): DP and Thunderbolt
+    // are both possible, so don't guess.
+    assert_eq!(dp_local_input("AUX B/DDI B/PHY B", inputs), None);
+    assert_eq!(dp_local_input("AMDGPU DM aux hw bus 2", inputs), None);
+    assert_eq!(dp_local_input("", inputs), None);
+    // A monitor with a single DP-type input is unambiguous either way.
+    assert_eq!(dp_local_input("", &[0x0F, 0x11]), Some(0x0F));
 }
