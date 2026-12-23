@@ -2,7 +2,7 @@
 
 use std::collections::BTreeMap;
 use std::fs;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use crate::ddc::Ddc;
 use crate::Result;
@@ -68,7 +68,14 @@ impl Edid {
             if blk[0] == 0 && blk[1] == 0 {
                 let raw = &blk[5..18];
                 let end = raw.iter().position(|&b| b == b'\n').unwrap_or(raw.len());
-                let text = String::from_utf8_lossy(&raw[..end]).trim().to_string();
+                // EDID text comes from the monitor: keep printable ASCII only, so
+                // it can't smuggle terminal escape sequences into our output.
+                let text: String = raw[..end]
+                    .iter()
+                    .filter(|b| b.is_ascii_graphic() || **b == b' ')
+                    .map(|&b| b as char)
+                    .collect();
+                let text = text.trim().to_string();
                 match blk[3] {
                     0xFC => e.model = text,
                     0xFF => e.serial = text,
@@ -193,6 +200,11 @@ impl Monitor {
             self.edid.serial.clone()
         }
     }
+    /// This monitor's file in the cache directory. The serial comes from the
+    /// monitor's EDID, so it's reduced to characters that are safe in a file name.
+    pub fn cache_file(&self, ext: &str) -> PathBuf {
+        crate::kvm::cache_dir().join(format!("{}.{ext}", file_safe(&self.id())))
+    }
     pub fn open(&self) -> Result<Ddc> {
         Ddc::open_bus(self.bus)
     }
@@ -209,6 +221,34 @@ impl std::fmt::Display for Monitor {
             self.bus
         )
     }
+}
+
+/// Letters, digits, `-` and `_` kept; everything else becomes `_`.
+pub(crate) fn file_safe(s: &str) -> String {
+    s.chars()
+        .map(|c| {
+            if c.is_ascii_alphanumeric() || c == '-' || c == '_' {
+                c
+            } else {
+                '_'
+            }
+        })
+        .collect()
+}
+
+/// Whether an i2c adapter belongs to a display controller (a PCI device of
+/// class 0x03xxxx). Nothing else is ever opened: the motherboard SMBus carries
+/// the RAM's SPD EEPROMs at address 0x50, the same address as a monitor's EDID.
+fn is_display_adapter(bus: u32) -> bool {
+    let Ok(mut p) = fs::canonicalize(format!("/sys/bus/i2c/devices/i2c-{bus}")) else {
+        return false;
+    };
+    while p.pop() && p.starts_with("/sys/devices") {
+        if let Ok(class) = fs::read_to_string(p.join("class")) {
+            return class.trim().starts_with("0x03");
+        }
+    }
+    false
 }
 
 fn bus_from_link(p: &Path) -> Option<u32> {
@@ -267,7 +307,7 @@ fn connector_monitors() -> Vec<Monitor> {
     out
 }
 
-/// Fallback: probe display-ish i2c adapters for an EDID (MST hubs, docks).
+/// Fallback: probe display-controller i2c adapters for an EDID (MST hubs, docks).
 fn scan_buses(known: &[u32]) -> Vec<Monitor> {
     let mut out = Vec::new();
     let Ok(dir) = fs::read_dir("/dev") else {
@@ -282,13 +322,7 @@ fn scan_buses(known: &[u32]) -> Vec<Monitor> {
     for bus in buses {
         let name =
             fs::read_to_string(format!("/sys/bus/i2c/devices/i2c-{bus}/name")).unwrap_or_default();
-        let lname = name.trim().to_lowercase();
-        if ![
-            "dp", "aux", "hdmi", "ddc", "i915", "amdgpu", "nvidia", "mst",
-        ]
-        .iter()
-        .any(|k| lname.contains(k))
-        {
+        if !is_display_adapter(bus) {
             continue;
         }
         let Ok(mut d) = Ddc::open_bus(bus) else {

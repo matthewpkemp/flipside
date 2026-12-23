@@ -272,3 +272,32 @@ fn pbp_layouts_and_aliases() {
     assert_eq!(k.parse_pbp("0x29").unwrap(), 0x29);
     assert!(k.parse_pbp("diagonal").is_err());
 }
+
+/// A minimal 128-byte EDID with the given model and serial descriptors.
+fn edid_with(model: &[u8], serial: &[u8]) -> Vec<u8> {
+    let mut d = vec![0u8; 128];
+    d[..8].copy_from_slice(&[0, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0]);
+    d[8..10].copy_from_slice(&[0x10, 0xAC]); // "DEL"
+    for (blk, tag, text) in [(54, 0xFC, model), (72, 0xFF, serial)] {
+        d[blk + 3] = tag;
+        let n = text.len().min(13);
+        d[blk + 5..blk + 5 + n].copy_from_slice(&text[..n]);
+    }
+    d
+}
+
+#[test]
+fn edid_text_is_printable_ascii() {
+    let e = Edid::parse(&edid_with(b"DELL\x1b[2J U40", b"AB\x07C\xff123")).unwrap();
+    assert_eq!(e.manufacturer, "DEL");
+    assert_eq!(e.model, "DELL[2J U40");
+    assert_eq!(e.serial, "ABC123");
+}
+
+#[test]
+fn cache_file_names_are_safe() {
+    use crate::monitor::file_safe;
+    assert_eq!(file_safe("J7NQ-HJ4_1"), "J7NQ-HJ4_1");
+    assert_eq!(file_safe("../../.bashrc"), "_______bashrc");
+    assert_eq!(file_safe("a/b c"), "a_b_c");
+}

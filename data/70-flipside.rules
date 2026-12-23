@@ -1,5 +1,7 @@
-# flipside: give the logged-in (seat) user access to monitor DDC/CI buses
-# and the Dell/Realtek monitor-control HID interface, without sudo.
-KERNEL=="i2c-[0-9]*", SUBSYSTEM=="i2c-dev", TAG+="uaccess"
-# Realtek scaler HID used by Dell Display Manager (vendor page 0xFFDA)
-SUBSYSTEM=="hidraw", ATTRS{idVendor}=="0bda", ATTRS{idProduct}=="110[0-9]", TAG+="uaccess"
+# flipside: give the logged-in (seat) user access to monitor DDC/CI buses,
+# without sudo. Only i2c adapters that belong to a display controller (PCI
+# class 0x03xxxx: VGA, 3D, other display) qualify. Never the motherboard SMBus,
+# which carries the RAM's SPD EEPROMs, sensors and touchpads.
+SUBSYSTEM=="i2c-dev", KERNEL=="i2c-[0-9]*", ATTRS{class}=="0x030000", TAG+="uaccess"
+SUBSYSTEM=="i2c-dev", KERNEL=="i2c-[0-9]*", ATTRS{class}=="0x030200", TAG+="uaccess"
+SUBSYSTEM=="i2c-dev", KERNEL=="i2c-[0-9]*", ATTRS{class}=="0x038000", TAG+="uaccess"

@@ -97,7 +97,7 @@ struct Dimmer {
 
 impl Dimmer {
     fn for_monitor(k: &Kvm) -> Self {
-        let path = flipside_core::kvm::cache_dir().join(format!("{}.dim", k.monitor.id()));
+        let path = k.monitor.cache_file("dim");
         let saved = fs::read_to_string(&path)
             .ok()
             .and_then(|s| s.trim().parse().ok());
@@ -151,13 +151,14 @@ impl Dimmer {
             return; // already at or below the dim level
         }
         self.remember(cur.level);
-        let steps = ((cfg.fade_seconds * 4.0).round() as u16).clamp(1, 20);
-        let pause = Duration::from_secs_f64(cfg.fade_seconds.max(0.0) / steps as f64);
+        let fade = secs(cfg.fade_seconds, 60.0);
+        let steps = ((fade.as_secs_f64() * 4.0).round() as u32).clamp(1, 20);
+        let pause = fade / steps;
         for i in 1..=steps {
             if act.resumed() {
                 return self.restore(k, "input resumed mid-fade");
             }
-            let level = cur.level - ((cur.level - target) as u32 * i as u32 / steps as u32) as u16;
+            let level = cur.level - ((cur.level - target) as u32 * i / steps) as u16;
             if let Err(e) = k.set_level(Feature::Brightness, level) {
                 log(format!("idle: dimming failed ({e})"));
                 return self.restore(k, "dim aborted");
@@ -168,6 +169,42 @@ impl Dimmer {
     }
 }
 
+/// A config value in seconds as a Duration, clamped to `0..=max`. Out-of-range
+/// or non-numeric values (inf, NaN) can't panic the service.
+fn secs(value: f64, max: f64) -> Duration {
+    Duration::from_secs_f64(if value.is_finite() {
+        value.clamp(0.0, max)
+    } else {
+        0.0
+    })
+}
+
+/// The config, re-read only when the file's modification time changes.
+struct ConfigWatch {
+    stamp: Option<std::time::SystemTime>,
+    cfg: Config,
+}
+
+impl ConfigWatch {
+    fn new() -> Self {
+        Self {
+            stamp: None,
+            cfg: Config::load().unwrap_or_default(),
+        }
+    }
+    fn get(&mut self) -> &Config {
+        let stamp = fs::metadata(Config::path()).and_then(|m| m.modified()).ok();
+        if stamp != self.stamp {
+            self.stamp = stamp;
+            self.cfg = Config::load().unwrap_or_else(|e| {
+                log(format!("{e}; using defaults"));
+                Config::default()
+            });
+        }
+        &self.cfg
+    }
+}
+
 pub fn run(selector: Option<String>, verbose: bool) -> ! {
     let mut kvm: Option<Kvm> = None;
     let mut dimmer: Option<Dimmer> = None;
@@ -175,9 +212,10 @@ pub fn run(selector: Option<String>, verbose: bool) -> ! {
     let mut warned_local = false;
     let mut warned_pbp = false;
 
-    let first = Config::load().unwrap_or_default();
+    let mut config = ConfigWatch::new();
+    let first = config.get().clone();
     let (tx, rx) = channel();
-    let dim_after = Duration::from_secs_f64(first.idle.dim_after_minutes.max(0.0) * 60.0);
+    let dim_after = secs(first.idle.dim_after_minutes * 60.0, 24.0 * 3600.0);
     idle::spawn(dim_after, tx, log_owned);
     let mut act = Activity {
         rx,
@@ -194,13 +232,7 @@ pub fn run(selector: Option<String>, verbose: bool) -> ! {
     });
 
     loop {
-        let cfg = match Config::load() {
-            Ok(c) => c,
-            Err(e) => {
-                log(format!("{e}; using defaults"));
-                Config::default()
-            }
-        };
+        let cfg = config.get().clone();
         let poll = Duration::from_secs(cfg.audio.poll_seconds.max(1));
 
         // (Re)discover the monitor when needed; hot-plug and resume land here.
@@ -323,5 +355,20 @@ pub fn run(selector: Option<String>, verbose: bool) -> ! {
         }
 
         act.wait(poll);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::secs;
+    use std::time::Duration;
+
+    #[test]
+    fn config_seconds_never_panic() {
+        assert_eq!(secs(3.0, 60.0), Duration::from_secs(3));
+        assert_eq!(secs(-5.0, 60.0), Duration::ZERO);
+        assert_eq!(secs(1e300, 60.0), Duration::from_secs(60));
+        assert_eq!(secs(f64::INFINITY, 60.0), Duration::ZERO);
+        assert_eq!(secs(f64::NAN, 60.0), Duration::ZERO);
     }
 }

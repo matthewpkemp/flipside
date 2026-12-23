@@ -118,7 +118,7 @@ fn modes_available(live: &str, saved: &str) -> bool {
 }
 
 fn saved_path(id: &str) -> PathBuf {
-    cache_dir().join(format!("{id}.layout.kdl"))
+    cache_dir().join(format!("{}.layout.kdl", crate::monitor::file_safe(id)))
 }
 
 /// Captured before a PBP change; `finish` puts the arrangement back.

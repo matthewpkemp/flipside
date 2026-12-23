@@ -222,7 +222,7 @@ impl Kvm {
     }
 
     fn caps_cache(&self) -> PathBuf {
-        cache_dir().join(format!("{}.caps", self.monitor.id()))
+        self.monitor.cache_file("caps")
     }
 
     /// Capabilities, cached on disk (reading them over DDC takes ~1 s).
@@ -335,7 +335,7 @@ impl Kvm {
     }
 
     fn mute_cache(&self) -> PathBuf {
-        cache_dir().join(format!("{}.volume", self.monitor.id()))
+        self.monitor.cache_file("volume")
     }
 
     /// Last non-zero volume, used to restore after an emulated mute.
