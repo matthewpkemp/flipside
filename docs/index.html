@@ -123,6 +123,12 @@ code, pre, kbd { font-family: var(--mono); font-size: var(--mono-size); }
 .desk .usb { fill: none; stroke: var(--line-strong); stroke-width: 1.4; stroke-dasharray: 2 5; stroke-linecap: round; transition: stroke 0.2s; }
 .desk .shot { transition: opacity 0.2s var(--ease); }
 .desk .led { fill: var(--live); }
+.desk .thin { stroke-width: 1.1; }
+.desk .type { fill: none; stroke: currentColor; stroke-width: 5; stroke-linecap: round; opacity: 0.2; }
+.desk .type.term { stroke: var(--code-ink); stroke-width: 2.4; stroke-linejoin: round; opacity: 0.75; }
+.desk .dock { fill: none; stroke: currentColor; stroke-width: 11; stroke-linecap: round; stroke-dasharray: 0 26; opacity: 0.3; }
+.desk .keys { fill: none; stroke: currentColor; stroke-width: 8; stroke-dasharray: 10 4; opacity: 0.28; }
+.desk .keys.space { stroke-dasharray: none; }
 .desk .num circle { fill: var(--bg); stroke: currentColor; stroke-width: 1.4; }
 .desk .num text { font-family: var(--sans); font-size: 13px; font-weight: 600; fill: currentColor; text-anchor: middle; dominant-baseline: central; }
 .desk[data-active="a"] .shot-b, .desk[data-active="b"] .shot-a { opacity: 0; }
@@ -170,7 +176,9 @@ section > .wrap > h2 { margin-bottom: 0.9rem; }
 .popup .c { font-size: var(--step--2); color: oklch(0.78 0.008 260); }
 .popup hr { border: 0; border-top: 1px solid oklch(1 0 0 / 0.1); margin: 0.4rem 1rem; }
 .popup .grow { flex: 1; min-width: 0; }
-.popup .tick { color: oklch(0.78 0.13 152); font-weight: 700; }
+.popup .tick { color: oklch(0.78 0.13 152); }
+.sel { display: inline-flex; align-items: center; gap: 0.2rem; }
+.popup .sel svg { width: 0.8rem; height: 0.8rem; }
 .popup svg { width: 0.95rem; height: 0.95rem; flex: none; color: oklch(0.8 0.008 260); }
 .bar { flex: 1; height: 4px; border-radius: 2px; background: oklch(1 0 0 / 0.16); position: relative; }
 .bar i { position: absolute; inset: 0 auto 0 0; border-radius: 2px; background: oklch(0.86 0.01 260); }
@@ -304,70 +312,62 @@ footer { margin-top: var(--section); border-top: 1px solid var(--line); padding-
 
       <svg class="desk" id="desk" data-active="a" viewBox="40 0 1120 490" role="img" aria-labelledby="desk-t desk-d">
         <title id="desk-t">Diagram: one monitor connected to two computers</title>
-        <desc id="desk-d">A monitor is connected to a Linux computer and to a Windows or Mac computer, each on its own input. A keyboard, mouse and webcam plug into a USB hub inside the monitor. The numbered key below the diagram describes each part and says which computer is on screen.</desc>
+        <desc id="desk-d">A curved monitor is connected to a Linux computer and to a Windows or Mac computer, each on its own input. A keyboard and mouse plug into a USB hub inside the monitor, which hands them to whichever computer is on screen. The numbered key below the diagram describes each part and says which computer is on screen.</desc>
+        <defs><clipPath id="screen-clip"><path d="M272,42 Q600,25 928,42 L928,262 Q600,246 272,262 Z"/></clipPath></defs>
 
-        <path class="cable cable-a" d="M215 352 C 215 300, 360 300, 470 282"/>
-        <path class="cable cable-b" d="M985 352 C 985 300, 840 300, 730 282"/>
-        <path class="usb usb-a" d="M560 334 C 430 340, 300 352, 262 362"/>
-        <path class="usb usb-b" d="M640 334 C 770 340, 900 352, 938 362"/>
-        <path class="usb" d="M600 386 L600 340"/>
+        <path class="cable cable-a" d="M215,352 C215,300 380,294 476,276"/>
+        <path class="cable cable-b" d="M985,352 C985,300 820,294 724,276"/>
+        <path class="usb usb-a" d="M560,342 C430,348 300,356 262,362"/>
+        <path class="usb usb-b" d="M640,342 C770,348 900,356 938,362"/>
+        <path class="usb" d="M600,392 V346"/>
 
-        <!-- monitor -->
-        <rect class="fill" x="250" y="18" width="700" height="262" rx="12"/>
-        <rect class="line" x="250" y="18" width="700" height="262" rx="12"/>
-        <svg x="266" y="34" width="668" height="230" viewBox="0 0 668 230">
+        <!-- monitor: curved ultrawide on a stand -->
+        <path class="fill" d="M584,274 l7,56 h18 l7,-56z"/><path class="line" d="M584,274 l7,56 h18 l7,-56"/>
+        <path class="fill" d="M526,330 h148 a6,6 0 0 1 6,6 v0 a6,6 0 0 1 -6,6 h-148 a6,6 0 0 1 -6,-6 v-0 a6,6 0 0 1 6,-6z"/><path class="line" d="M526,330 h148 a6,6 0 0 1 6,6 v0 a6,6 0 0 1 -6,6 h-148 a6,6 0 0 1 -6,-6 v-0 a6,6 0 0 1 6,-6z"/>
+        <path class="fill" d="M262,26 Q600,8 938,26 Q950,27 950,39 L950,268 Q950,280 938,280 Q600,264 262,280 Q250,280 250,268 L250,39 Q250,27 262,26 Z"/><path class="line" d="M262,26 Q600,8 938,26 Q950,27 950,39 L950,268 Q950,280 938,280 Q600,264 262,280 Q250,280 250,268 L250,39 Q250,27 262,26 Z"/>
+        <g clip-path="url(#screen-clip)">
           <g class="shot shot-a">
-            <rect width="668" height="230" rx="4" fill="var(--screen-a)"/>
-            <rect width="668" height="14" fill="currentColor" opacity="0.14"/>
-            <rect x="10" y="24" width="318" height="196" rx="5" fill="var(--bg)"/>
-            <rect x="338" y="24" width="320" height="92" rx="5" fill="var(--bg)"/>
-            <rect x="338" y="126" width="155" height="94" rx="5" fill="var(--bg)"/>
-            <rect x="503" y="126" width="155" height="94" rx="5" fill="var(--bg)"/>
-            <g fill="currentColor" opacity="0.22">
-              <rect x="26" y="42" width="120" height="7" rx="3.5"/><rect x="26" y="58" width="250" height="6" rx="3"/><rect x="26" y="72" width="210" height="6" rx="3"/><rect x="26" y="86" width="230" height="6" rx="3"/>
-              <rect x="354" y="40" width="140" height="7" rx="3.5"/><rect x="354" y="56" width="270" height="6" rx="3"/><rect x="354" y="70" width="230" height="6" rx="3"/>
-              <rect x="519" y="144" width="110" height="7" rx="3.5"/><rect x="519" y="160" width="90" height="7" rx="3.5"/>
-            </g>
-            <circle cx="415" cy="173" r="26" fill="none" stroke="currentColor" stroke-opacity="0.25" stroke-width="7"/>
+            <path d="M260,20 H940 V280 H260z" fill="var(--screen-a)"/>
+            <path d="M272,42 Q600,25 928,42 L928,54 Q600,37 272,54 Z" fill="currentColor" opacity="0.14"/>
+            <path d="M294,64 h284 a8,8 0 0 1 8,8 v166 a8,8 0 0 1 -8,8 h-284 a8,8 0 0 1 -8,-8 v-166 a8,8 0 0 1 8,-8z M606,64 h300 a8,8 0 0 1 8,8 v70 a8,8 0 0 1 -8,8 h-300 a8,8 0 0 1 -8,-8 v-70 a8,8 0 0 1 8,-8z" fill="var(--bg)"/>
+            <path d="M304,86 h110 M304,104 h240 M304,120 h200 M304,136 h222 M304,152 h180 M616,84 h130 M616,102 h250 M616,118 h210" class="type"/>
+            <path d="M606,160 h300 a8,8 0 0 1 8,8 v70 a8,8 0 0 1 -8,8 h-300 a8,8 0 0 1 -8,-8 v-70 a8,8 0 0 1 8,-8z" fill="var(--code-bg)"/>
+            <path d="M616,176 l7,5 l-7,5 M632,181 h120 M616,197 h200 M616,211 h150 M616,223 l7,5 l-7,5 M632,228 h40" class="type term"/>
           </g>
           <g class="shot shot-b">
-            <rect width="668" height="230" rx="4" fill="var(--screen-b)"/>
-            <rect width="668" height="12" fill="currentColor" opacity="0.12"/>
-            <rect x="150" y="34" width="368" height="166" rx="7" fill="var(--bg)"/>
-            <rect x="150" y="34" width="368" height="22" rx="7" fill="currentColor" opacity="0.08"/>
-            <g fill="currentColor" opacity="0.22">
-              <rect x="170" y="74" width="150" height="9" rx="4.5"/><rect x="170" y="94" width="320" height="6" rx="3"/><rect x="170" y="108" width="290" height="6" rx="3"/><rect x="170" y="122" width="250" height="6" rx="3"/>
-              <rect x="170" y="148" width="140" height="34" rx="4"/><rect x="322" y="148" width="168" height="34" rx="4" opacity="0.5"/>
-            </g>
+            <path d="M260,20 H940 V280 H260z" fill="var(--screen-b)"/>
+            <path d="M402,70 h396 a10,10 0 0 1 10,10 v136 a10,10 0 0 1 -10,10 h-396 a10,10 0 0 1 -10,-10 v-136 a10,10 0 0 1 10,-10z" fill="var(--bg)"/>
+            <path d="M392,96 H808" class="line thin" opacity="0.35"/>
+            <path d="M416,100 h150 M416,122 h330 M416,138 h300 M416,154 h260" class="type"/>
+            <path d="M476,232 h248 a10,10 0 0 1 10,10 v0 a10,10 0 0 1 -10,10 h-248 a10,10 0 0 1 -10,-10 v-0 a10,10 0 0 1 10,-10z" fill="var(--bg)" opacity="0.85"/>
+            <path d="M494,242 H706" class="dock"/>
           </g>
-        </svg>
-        <circle class="led" cx="928" cy="272" r="2.4"/>
-        <path class="fill" d="M577 280 h46 l7 50 h-60 z"/><path class="line" d="M577 280 h46 l7 50 h-60 z"/>
-        <rect class="fill" x="508" y="330" width="184" height="10" rx="5"/><rect class="line" x="508" y="330" width="184" height="10" rx="5"/>
-
-        <!-- keyboard, mouse, webcam -->
-        <rect class="fill" x="486" y="386" width="214" height="56" rx="8"/><rect class="line" x="486" y="386" width="214" height="56" rx="8"/>
-        <g fill="currentColor" opacity="0.28">
-          <rect x="500" y="398" width="186" height="8" rx="2"/><rect x="500" y="412" width="186" height="8" rx="2"/><rect x="530" y="426" width="126" height="8" rx="2"/>
         </g>
-        <rect class="fill" x="716" y="390" width="30" height="48" rx="15"/><rect class="line" x="716" y="390" width="30" height="48" rx="15"/><path class="line" d="M731 392 v12"/>
-        <rect class="fill" x="584" y="4" width="32" height="12" rx="4"/><rect class="line" x="584" y="4" width="32" height="12" rx="4"/><circle cx="600" cy="10" r="2.4" fill="currentColor"/>
+        <path class="line thin" d="M272,42 Q600,25 928,42 L928,262 Q600,246 272,262 Z" opacity="0.5"/>
+        <circle class="led" cx="928" cy="272" r="2.4"/>
+        <path class="fill" d="M590,4 h20 a6,6 0 0 1 6,6 v0 a6,6 0 0 1 -6,6 h-20 a6,6 0 0 1 -6,-6 v-0 a6,6 0 0 1 6,-6z"/><path class="line" d="M590,4 h20 a6,6 0 0 1 6,6 v0 a6,6 0 0 1 -6,6 h-20 a6,6 0 0 1 -6,-6 v-0 a6,6 0 0 1 6,-6z"/><circle cx="600" cy="10" r="2.4" fill="currentColor"/>
 
-        <!-- computer A -->
-        <path class="fill" d="M128 352 h174 a5 5 0 0 1 5 5 v70 h-184 v-70 a5 5 0 0 1 5 -5z"/><path class="line" d="M128 352 h174 a5 5 0 0 1 5 5 v70 h-184 v-70 a5 5 0 0 1 5 -5z"/>
-        <path class="fill" d="M102 427 h226 l-10 12 h-206 z"/><path class="line" d="M102 427 h226 l-10 12 h-206 z"/>
-        <rect x="134" y="361" width="162" height="58" rx="2" fill="var(--screen-a)"/>
-        <!-- computer B -->
-        <path class="fill" d="M898 352 h174 a5 5 0 0 1 5 5 v70 h-184 v-70 a5 5 0 0 1 5 -5z"/><path class="line" d="M898 352 h174 a5 5 0 0 1 5 5 v70 h-184 v-70 a5 5 0 0 1 5 -5z"/>
-        <path class="fill" d="M872 427 h226 l-10 12 h-206 z"/><path class="line" d="M872 427 h226 l-10 12 h-206 z"/>
-        <rect x="904" y="361" width="162" height="58" rx="2" fill="var(--screen-b)"/>
+        <!-- keyboard and mouse -->
+        <path class="fill" d="M500,392 h200 l16,48 h-232 z"/><path class="line" d="M500,392 h200 l16,48 h-232 z"/>
+        <path class="keys" d="M509,404 h182 M504,417 h192 M499,430 h44 M657,430 h44"/>
+        <path class="keys space" d="M551,430 h98"/>
+        <path class="fill" d="M744,392 c10,0 16,8 16,20 v12 c0,10 -7,16 -16,16 s-16,-6 -16,-16 v-12 c0,-12 6,-20 16,-20z"/>
+        <path class="line" d="M744,392 c10,0 16,8 16,20 v12 c0,10 -7,16 -16,16 s-16,-6 -16,-16 v-12 c0,-12 6,-20 16,-20z M744,392 v15"/>
+
+        <!-- computers -->
+        <path class="fill" d="M140,352 h150 a6,6 0 0 1 6,6 v66 h-162 v-66 a6,6 0 0 1 6,-6z"/><path class="line" d="M140,352 h150 a6,6 0 0 1 6,6 v66 h-162 v-66 a6,6 0 0 1 6,-6z"/>
+        <path d="M145,360 h140 a2,2 0 0 1 2,2 v54 a2,2 0 0 1 -2,2 h-140 a2,2 0 0 1 -2,-2 v-54 a2,2 0 0 1 2,-2z" fill="var(--screen-a)"/>
+        <path class="fill" d="M118,424 h194 l-9,11 a5,5 0 0 1 -4,2 h-168 a5,5 0 0 1 -4,-2 z"/><path class="line" d="M118,424 h194 l-9,11 a5,5 0 0 1 -4,2 h-168 a5,5 0 0 1 -4,-2 z"/><path class="line thin" d="M199,424 v3 h32 v-3"/>
+        <path class="fill" d="M910,352 h150 a6,6 0 0 1 6,6 v66 h-162 v-66 a6,6 0 0 1 6,-6z"/><path class="line" d="M910,352 h150 a6,6 0 0 1 6,6 v66 h-162 v-66 a6,6 0 0 1 6,-6z"/>
+        <path d="M915,360 h140 a2,2 0 0 1 2,2 v54 a2,2 0 0 1 -2,2 h-140 a2,2 0 0 1 -2,-2 v-54 a2,2 0 0 1 2,-2z" fill="var(--screen-b)"/>
+        <path class="fill" d="M888,424 h194 l-9,11 a5,5 0 0 1 -4,2 h-168 a5,5 0 0 1 -4,-2 z"/><path class="line" d="M888,424 h194 l-9,11 a5,5 0 0 1 -4,2 h-168 a5,5 0 0 1 -4,-2 z"/><path class="line thin" d="M969,424 v3 h32 v-3"/>
 
         <!-- callout numbers -->
         <g class="num" aria-hidden="true">
-          <circle cx="215" cy="460" r="11"/><text x="215" y="460">1</text>
-          <circle cx="985" cy="460" r="11"/><text x="985" y="460">2</text>
-          <circle cx="600" cy="360" r="11"/><text x="600" y="360">3</text>
-          <circle cx="770" cy="414" r="11"/><text x="770" y="414">4</text>
+          <circle cx="215" cy="464" r="11"/><text x="215" y="464">1</text>
+          <circle cx="985" cy="464" r="11"/><text x="985" y="464">2</text>
+          <circle cx="600" cy="368" r="11"/><text x="600" y="368">3</text>
+          <circle cx="784" cy="416" r="11"/><text x="784" y="416">4</text>
         </g>
       </svg>
 
@@ -410,7 +410,7 @@ footer { margin-top: var(--section); border-top: 1px solid var(--line); padding-
             <hr>
             <div class="row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 3 5 14h6l-1 7 8-11h-6z"/></svg><span class="grow">Thunderbolt</span></div>
             <div class="row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2.5" y="4" width="19" height="12.5" rx="2"/></svg><span class="grow">DisplayPort-1</span></div>
-            <div class="row on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2.5" y="4" width="19" height="12.5" rx="2"/></svg><span class="grow">HDMI-1</span><span class="tick">✓</span></div>
+            <div class="row on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2.5" y="4" width="19" height="12.5" rx="2"/></svg><span class="grow">HDMI-1</span><svg class="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
             <hr>
             <div class="row c">Display</div>
             <div class="row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/></svg><div class="bar"><i style="width:75%"></i></div><span class="n">75</span></div>
@@ -418,8 +418,8 @@ footer { margin-top: var(--section); border-top: 1px solid var(--line); padding-
             <div class="pills"><span>Standard</span><span>Movie</span><span class="on">Game</span></div>
             <hr>
             <div class="row c">Split screen</div>
-            <div class="row"><span class="grow">Layout</span><span class="sel">Off ▾</span></div>
-            <div class="row"><span class="grow">Second window</span><span class="sel">Thunderbolt ▾</span></div>
+            <div class="row"><span class="grow">Layout</span><span class="sel">Off<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10l5 5 5-5"/></svg></span></div>
+            <div class="row"><span class="grow">Second window</span><span class="sel">Thunderbolt<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10l5 5 5-5"/></svg></span></div>
             <hr>
             <div class="row c">Monitor speakers</div>
             <div class="row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6"/></svg><div class="bar"><i style="width:30%"></i></div><span class="n">30</span></div>
