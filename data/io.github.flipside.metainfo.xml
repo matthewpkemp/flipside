@@ -6,8 +6,10 @@
   <name>Flipside</name>
   <summary>Flip your monitor and its KVM between computers</summary>
   <description>
-    <p>Flipside switches a monitor's input over DDC/CI. On Dell monitors with a
-    built-in KVM, the USB hub (keyboard, mouse, webcam) moves along with the input.
+    <p>Flipside switches a shared monitor's input from your Linux computer over
+    DDC/CI. On Dell monitors with a built-in KVM, the USB hub (keyboard, mouse,
+    webcam) moves along with the input. A Windows or Mac computer on the other
+    input switches with Dell Display and Peripheral Manager, Dell's own app.
     It also controls brightness, speaker volume and picture-by-picture, moves system
     audio with the KVM, and dims the monitor when you're idle.</p>
     <p>Flipside is an independent project, not affiliated with or endorsed by Dell.

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Flipside: switch your monitor between computers from Linux</title>
-<meta name="description" content="Flipside switches a Dell monitor's input from Linux. With a built-in KVM, your keyboard, mouse and webcam move too. Also brightness, speaker volume, picture-by-picture, audio that follows the KVM, and idle dimming. MIT licensed.">
+<title>Flipside: switch a shared Dell monitor from your Linux computer</title>
+<meta name="description" content="Flipside switches a shared Dell monitor's input from your Linux computer; Windows and Mac computers use Dell's own app. With a built-in KVM, your keyboard, mouse and webcam move too. Also brightness, speaker volume, picture-by-picture, audio that follows the KVM, and idle dimming. MIT licensed.">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f9fbfa">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1c211f">
@@ -151,6 +151,9 @@ section > .wrap > h2 { margin-bottom: 0.9rem; }
 .spec tbody th { font-weight: 600; width: 24%; }
 .spec td:nth-child(2) { width: 24%; }
 .spec td:last-child { color: var(--ink-2); padding-right: 0; }
+.other { margin-top: clamp(1.75rem, 4vw, 2.5rem); padding: 1.25rem 1.4rem; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); max-width: 46rem; }
+.other h3 { margin-bottom: 0.35rem; }
+.other p { color: var(--ink-2); }
 
 /* two ways */
 .ways { display: grid; grid-template-columns: minmax(0, 21rem) minmax(0, 1fr); gap: clamp(2rem, 5vw, 4.5rem); align-items: start; }
@@ -279,7 +282,7 @@ footer { margin-top: var(--section); border-top: 1px solid var(--line); padding-
 <main id="main">
   <div class="wrap hero">
     <h1>Switch your monitor between computers from Linux.</h1>
-    <p class="lead">Flipside changes your Dell monitor’s input the way Dell’s own app does on Windows and macOS. If the monitor has a built-in KVM, your keyboard, mouse and webcam move with the picture.</p>
+    <p class="lead">Flipside runs on the Linux computer that shares a Dell monitor with another machine. It changes the monitor’s input, and if the monitor has a built-in KVM, your keyboard, mouse and webcam move with the picture. A Windows or Mac computer on the other input keeps using Dell’s own app.</p>
     <div class="actions">
       <a class="button" href="#install">Install</a>
       <a href="../README.md" data-repo="#readme">Read the documentation</a>
@@ -292,8 +295,8 @@ footer { margin-top: var(--section); border-top: 1px solid var(--line); padding-
         <fieldset class="switch">
           <legend>On screen:</legend>
           <div class="seg">
-            <input type="radio" name="active" id="side-a" value="a" checked><label for="side-a">This Linux machine</label>
-            <input type="radio" name="active" id="side-b" value="b"><label for="side-b">Other computer</label>
+            <input type="radio" name="active" id="side-a" value="a" checked><label for="side-a">Linux computer</label>
+            <input type="radio" name="active" id="side-b" value="b"><label for="side-b">Windows or Mac</label>
           </div>
         </fieldset>
         <p>One monitor, two computers. The green path is live.</p>
@@ -301,7 +304,7 @@ footer { margin-top: var(--section); border-top: 1px solid var(--line); padding-
 
       <svg class="desk" id="desk" data-active="a" viewBox="40 0 1120 490" role="img" aria-labelledby="desk-t desk-d">
         <title id="desk-t">Diagram: one monitor connected to two computers</title>
-        <desc id="desk-d">A monitor is connected to a Linux laptop by HDMI and to a second computer by Thunderbolt. A keyboard, mouse and webcam plug into a USB hub inside the monitor. The numbered key below the diagram describes each part and says which computer is on screen.</desc>
+        <desc id="desk-d">A monitor is connected to a Linux computer and to a Windows or Mac computer, each on its own input. A keyboard, mouse and webcam plug into a USB hub inside the monitor. The numbered key below the diagram describes each part and says which computer is on screen.</desc>
 
         <path class="cable cable-a" d="M215 352 C 215 300, 360 300, 470 282"/>
         <path class="cable cable-b" d="M985 352 C 985 300, 840 300, 730 282"/>
@@ -369,8 +372,8 @@ footer { margin-top: var(--section); border-top: 1px solid var(--line); padding-
       </svg>
 
       <ol class="key">
-        <li><b>1</b><span><strong>This Linux machine</strong> on HDMI-1, with a USB-C cable to the monitor’s hub.<span class="onscreen onscreen-a">On screen</span></span></li>
-        <li><b>2</b><span><strong>Your other computer</strong> on Thunderbolt: a work laptop, a Mac, anything.<span class="onscreen onscreen-b">On screen</span></span></li>
+        <li><b>1</b><span><strong>Your Linux computer</strong> on one input. Flipside runs here.<span class="onscreen onscreen-a">On screen</span></span></li>
+        <li><b>2</b><span><strong>A Windows or Mac computer</strong> on another input. It switches with Dell Display and Peripheral Manager.<span class="onscreen onscreen-b">On screen</span></span></li>
         <li><b>3</b><span><strong>The monitor’s USB hub.</strong> Its KVM hands the hub to whichever computer is on screen.</span></li>
         <li><b>4</b><span><strong>Keyboard, mouse and webcam</strong>, plugged into the hub. They follow the picture.</span></li>
       </ol>
@@ -386,9 +389,13 @@ footer { margin-top: var(--section); border-top: 1px solid var(--line); padding-
         <tbody>
           <tr><th scope="row">The picture</th><td>The monitor’s input</td><td>Flipside writes the input setting over the display cable (DDC/CI, VCP <code>0x60</code>). The monitor still listens on the inputs it isn’t showing, so either computer can switch it back.</td></tr>
           <tr><th scope="row">Keyboard, mouse, webcam</th><td>The monitor’s USB hub</td><td>The monitor’s built-in KVM gives the hub to the computer on screen. Flipside doesn’t touch USB itself.</td></tr>
-          <tr><th scope="row">Your sound</th><td>The default audio output</td><td>Flipside’s background service moves PipeWire to your laptop speakers or headphones when the picture leaves, and back to the monitor when it returns.</td></tr>
+          <tr><th scope="row">Your sound</th><td>The default audio output</td><td>Flipside’s background service moves PipeWire to this computer’s own speakers or headphones when the picture leaves, and back to the monitor when it returns.</td></tr>
         </tbody>
       </table>
+      <div class="other" aria-labelledby="other-h">
+        <h3 id="other-h">On the Windows or Mac computer</h3>
+        <p>Flipside is Linux-only. On the other computer, use <strong>Dell Display and Peripheral Manager</strong>, Dell’s free app from Dell’s support site, or the monitor’s buttons, to switch back. The two apps don’t need to know about each other: each just tells the monitor which input to show.</p>
+      </div>
     </div>
   </section>
 
@@ -442,7 +449,7 @@ DELL U4025QW: volume 35/100</pre>
             <dt>volume mute</dt><dd>The monitor’s own speakers: a level, <code>+5</code>, <code>mute</code> or <code>unmute</code>.</dd>
             <dt>mode movie</dt><dd>Display mode. <code>preset</code> sets the color preset.</dd>
             <dt>pbp 50/50 --with tb</dt><dd>Picture-by-picture: <code>80/20</code>, <code>75/25</code>, <code>off</code> and more.</dd>
-            <dt>audio local</dt><dd>Send system sound to the laptop now, or back to the <code>monitor</code>.</dd>
+            <dt>audio local</dt><dd>Send system sound to this computer’s speakers now, or back to the <code>monitor</code>.</dd>
           </dl>
         </div>
       </div>
@@ -479,8 +486,8 @@ DELL U4025QW: volume 35/100</pre>
           <figcaption class="small secondary" style="margin-top:0.6rem">Default timings. Both are adjustable: the dim in Flipside’s config, the screen-off time in COSMIC’s power settings.</figcaption>
         </figure>
         <div class="notes">
-          <div><h3>Never dims the other computer</h3><p>If the monitor is showing your other computer, or picture-by-picture is on, the service leaves brightness alone.</p></div>
-          <div><h3>Sound follows the picture</h3><p>Switch away and audio moves to your laptop. Switch back and it returns to the monitor. If you pick an output yourself, it stays until the next switch.</p></div>
+          <div><h3>Never dims the other computer</h3><p>If the monitor is showing the other computer, or picture-by-picture is on, the service leaves brightness alone.</p></div>
+          <div><h3>Sound follows the picture</h3><p>Switch away and audio moves to this computer’s own speakers. Switch back and it returns to the monitor. If you pick an output yourself, it stays until the next switch.</p></div>
           <div><h3>Your layout survives split screen</h3><p>Picture-by-picture changes the resolution, and COSMIC rearranges your displays. Flipside saves the arrangement first and puts it back.</p></div>
         </div>
       </div>
@@ -526,12 +533,13 @@ make && sudo make install</pre><button class="copy" type="button" data-copy="mak
       <table class="spec compat">
         <thead><tr><th scope="col">Monitor</th><th scope="col">Status</th><th scope="col">Notes</th></tr></thead>
         <tbody>
-          <tr><th scope="row">Dell U4025QW</th><td><span class="status tested">Tested</span></td><td>HDMI and USB-C upstream to Linux, Thunderbolt to a second computer.</td></tr>
+          <tr><th scope="row">Dell U4025QW</th><td><span class="status tested">Tested</span></td><td>Input switching, brightness, volume, picture-by-picture and idle dimming.</td></tr>
           <tr><th scope="row">Dell U3424WE, U3224KB, U2724DE</th><td><span class="status expected">Should work</span></td><td>Built-in KVM. Not yet tested; reports welcome.</td></tr>
           <tr><th scope="row">Other DDC/CI monitors</th><td><span class="status">Partly</span></td><td>Input switching and brightness. No KVM, so USB devices stay put.</td></tr>
         </tbody>
       </table>
       <ul class="limits">
+        <li><strong>Windows and macOS</strong> aren’t supported. Use Dell Display and Peripheral Manager there.</li>
         <li><strong>Picture-in-picture</strong> isn’t available: the U4025QW advertises it but ignores the command.</li>
         <li><strong>Restoring the display layout</strong> after picture-by-picture works on COSMIC only.</li>
         <li><strong>Idle dimming</strong> needs a Wayland compositor with the idle-notify protocol, such as COSMIC, Sway, Hyprland or KDE.</li>

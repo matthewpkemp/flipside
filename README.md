@@ -6,13 +6,18 @@
 ![Linux](https://img.shields.io/badge/platform-Linux-informational)
 ![Rust](https://img.shields.io/badge/built%20with-Rust-orange)
 
-![The Flipside website: a diagram of one monitor connected to a Linux laptop and a second computer](docs/screenshot.png)
+![The Flipside website: a diagram of one monitor shared by a Linux computer and a Windows or Mac computer](docs/screenshot.png)
 
-Flipside switches your monitor's input over **DDC/CI**, the control channel
-inside the display cable. On Dell monitors with a built-in KVM, the monitor's
-USB hub follows the input, so your keyboard, mouse and webcam move to the other
-computer too. It covers on Linux what Dell Display and Peripheral Manager does
-on Windows and macOS. There's a command-line tool and a COSMIC panel applet.
+Flipside is for the **Linux** computer on a desk where one Dell monitor is
+shared between two computers. It switches the monitor's input over **DDC/CI**, the
+control channel inside the display cable. On Dell monitors with a built-in KVM,
+the monitor's USB hub follows the input, so your keyboard, mouse and webcam move
+to the other computer too. There's a command-line tool and a COSMIC panel applet.
+
+> **Windows or Mac on the other input?** Flipside doesn't run there. Use Dell's
+> own app, Dell Display and Peripheral Manager (DDPM), free from Dell's support
+> site, or the monitor's buttons, to switch back. Flipside covers the Linux side,
+> which DDPM doesn't.
 
 ## Features
 
@@ -23,8 +28,8 @@ on Windows and macOS. There's a command-line tool and a COSMIC panel applet.
 - **Monitor speaker volume**, with mute. Scroll on the panel icon to change it.
 - **Picture-by-picture**: 50/50, 80/20, 75/25 and more, with your choice of
   second input. Your COSMIC display arrangement is saved and put back.
-- **Audio follows the KVM**: flip away and sound moves to your laptop's
-  speakers or headphones; flip back and it returns to the monitor.
+- **Audio follows the KVM**: flip away and sound moves to this computer's
+  own speakers or headphones; flip back and it returns to the monitor.
 - **Dims when you're idle**, before your desktop turns the screen off, and never
   while the monitor is showing your other computer.
 - **No root at runtime** and no ddcutil. A udev rule gives the logged-in user
@@ -45,8 +50,7 @@ on Windows and macOS. There's a command-line tool and a COSMIC panel applet.
    ```
 4. **On COSMIC:** add the *Flipside* applet in Settings → Desktop → Panel → Applets.
 
-Tested on a Dell U4025QW (HDMI plus USB-C upstream to Linux, Thunderbolt to the
-other computer). Other Dell monitors with a built-in KVM, such as the U3424WE,
+Tested on a Dell U4025QW. Other Dell monitors with a built-in KVM, such as the U3424WE,
 U3224KB and U2724DE, should work. Most DDC/CI monitors can at least switch
 inputs and change brightness.
 
@@ -84,7 +88,7 @@ flipside pbp                # picture-by-picture status and the layouts on offer
 flipside pbp on --with tb   # split 50/50: this machine left, Thunderbolt right
 flipside pbp 80/20          # also 75/25, 25/75, 20/80; `pbp off` goes back to one input
 flipside audio              # where system sound goes: monitor or local
-flipside audio local        # move sound to the laptop/headphones now (or: monitor)
+flipside audio local        # move sound to this computer's speakers now (or: monitor)
 flipside daemon -v          # run the background service (audio + idle dimming) in the foreground
 flipside caps               # MCCS capabilities (cached in ~/.cache/flipside)
 flipside getvcp 60 E7       # raw VCP read      flipside setvcp 10 50  # raw write
@@ -115,8 +119,8 @@ for Thunderbolt/HDMI/DP actions.
 ### Keyboard shortcut (COSMIC / GNOME / KDE)
 
 Settings → Keyboard → Custom Shortcuts → add the command `flipside switch next`
-(for example on `Super+F12`). Also add `flipside switch hdmi` on the *other*
-machine, or use DDPM there, so you can switch back.
+(for example on `Super+F12`). To switch back from a Windows or Mac
+computer, use Dell Display and Peripheral Manager there (or the monitor's buttons).
 
 ### Config — `~/.config/flipside/config.toml`
 
@@ -129,7 +133,7 @@ local_input = "HDMI-1"            # this machine's input; auto-detected from the
 restore_layout = true             # put COSMIC's display arrangement back after PBP changes
 [labels]
 "HDMI-1"      = "Linux"
-"Thunderbolt" = "Mac"
+"Thunderbolt" = "Other"
 
 [idle]                            # dim the monitor before the desktop blanks it
 dim_after_minutes = 10            # 0 = off
@@ -143,15 +147,15 @@ local_sink   = "analog"           # optional: e.g. "headset", "bluez", "USB"
 poll_seconds = 2
 ```
 
-Labels work as switch targets: `flipside switch mac`.
+Labels work as switch targets: `flipside switch other`.
 
 ## How the KVM part works
 
 Dell's KVM links each **video input** to a **USB upstream port**
 (OSD → *USB* / *KVM* → assign USB-C/USB-B/TB per input). After you set it up
 once in the OSD, writing VCP `0x60` (input source) moves video and USB together.
-That's what DDPM does too. Verified on a U4025QW: HDMI + USB-C upstream (Linux) ↔
-Thunderbolt 4 (other machine). The monitor still answers DDC/CI on the inactive
+That's what DDPM does too, so Flipside on Linux and DDPM on Windows or macOS
+can share one monitor, each switching to its own computer. The monitor still answers DDC/CI on the inactive
 input, so Linux can switch back as well.
 
 U4025QW input codes: `0x19` Thunderbolt, `0x0F` DisplayPort, `0x11` HDMI.
@@ -183,7 +187,7 @@ The keyboard and mouse stay with the main input. Use `flipside switch` to move t
 
 Each layout change re-modes the link, and COSMIC then chooses its own resolution,
 scale and position. Coming back from 75/25 it picked 3840×2160 at 200% and moved
-the laptop panel. So `flipside pbp` saves the arrangement with `cosmic-randr`
+the other displays around. So `flipside pbp` saves the arrangement with `cosmic-randr`
 before turning PBP on, and re-applies it once the link settles (about 8 s). Turn
 this off with `--no-restore` or `restore_layout = false`.
 
@@ -211,7 +215,7 @@ save power and backlight hours.
 
 The packages install a systemd **user** service, `flipside.service`, and enable it
 for every user. It checks the monitor's input every 2 s. When the KVM moves to the
-other computer, it makes the local output (laptop speakers, headphones…) the
+other computer, it makes the local output (built-in speakers, headphones…) the
 default PipeWire sink and moves any playing streams there. When the KVM comes
 back, sound returns to the monitor's HDMI/DP output. It acts only when the input
 *changes*, so a manual pick in COSMIC's sound settings stays put until the next switch.
